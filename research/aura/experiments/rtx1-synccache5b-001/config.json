@@ -1,0 +1,118 @@
+{
+  "model": "aura-5b",
+  "resolution": [
+    1280,
+    704
+  ],
+  "timesteps": [
+    1000,
+    745,
+    498,
+    255
+  ],
+  "seconds": 16,
+  "calibration_quantile": 0.25,
+  "omega": 2.0,
+  "variants": {
+    "native": {
+      "mode": "off",
+      "layers": []
+    },
+    "sync_late": {
+      "mode": "fixed",
+      "layers": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "sync_adaptive": {
+      "mode": "adaptive",
+      "layers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    }
+  },
+  "eligible_step_indices": [
+    2
+  ],
+  "kv_contract": "Shared current-slot AURA cache only. Reuse performs no attention read and marks temporary slots dirty. Mandatory full fourth pass overwrites them before attention and before history advances. Refuse history advance with dirty slots.",
+  "cases": [
+    [
+      "existing",
+      "portrait.jpg",
+      "speech-24k.wav",
+      42
+    ],
+    [
+      "fashion",
+      "fashion_blogger-face.jpg",
+      "fashion_blogger-24k.wav",
+      7
+    ],
+    [
+      "grandmother",
+      "kitchen_grandmother-face.jpg",
+      "kitchen_grandmother-24k.wav",
+      123
+    ],
+    [
+      "producer",
+      "music_producer-face.jpg",
+      "music_producer-24k.wav",
+      2026
+    ]
+  ],
+  "scope": "Development screen, not official SyncCache reproduction. Face-weighted ROI probe instead of human mask; per-block residuals instead of DP-selected inter-audio segments. Same four steps and 0.64-second chunks, no added audio lookahead.",
+  "gates": {
+    "raw_psnr_db_min": 35,
+    "mouth_psnr_db_min": 35,
+    "identity_delta_min": -0.02,
+    "sync_confidence_delta_min": -0.25,
+    "sync_distance_delta_max": 0.25,
+    "temporal_ratio_max": 1.1
+  },
+  "long_test": "Run a sixty-second stress screen only if a candidate passes all short automated gates and improves measured throughput. No automatic deployment.",
+  "playback_fps": 25,
+  "output_frames_per_chunk": 16,
+  "chunks": 25,
+  "warmup_chunks": 7,
+  "calibration_chunks": 13,
+  "decoder": "research_kernels/lightx2v-autoencoders-wan22/lighttaew2_2_v2.safetensors",
+  "attention": "SDPA",
+  "transformer_dtype": "BF16 except FP32 time/audio",
+  "decoder_dtype": "FP16",
+  "compile_mode": "max-autotune-no-cudagraphs",
+  "additional_audio_lookahead_seconds": 0
+}

@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-24",
+  "date": "2026-11-30",
   "purpose": "Minimum method-reading source snapshots, not complete runnable upstream checkouts.",
   "projects": {
     "FastVideo": {
@@ -507,13 +507,13 @@
     },
     "project/rtx-aura-plan.md": {
       "source": "docs/rtx-aura-plan.md",
-      "bytes": 21795,
-      "sha256": "5a1a30bddeb767b2697ab320976aef51118fe218ddd6534250b0ad60d7df730f"
+      "bytes": 20078,
+      "sha256": "ce4df6b784b7413785478af0585e2547ddd361124f3796251e57e18f0d998099"
     },
     "project/rtx-aura-results.md": {
       "source": "docs/rtx-aura-results.md",
-      "bytes": 31704,
-      "sha256": "9f83f1a251fdcac8d5535f29e9ece5015e6d9783a8900c685f280391164afebc"
+      "bytes": 57198,
+      "sha256": "e795b94afc211a50cdecd88c5a1abc53dc6315a094c8d0fbdb9c8cacccf538bb"
     },
     "project/literature-aura-acceleration.md": {
       "source": "docs/literature-aura-acceleration.md",

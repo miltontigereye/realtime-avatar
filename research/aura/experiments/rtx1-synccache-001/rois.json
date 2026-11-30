@@ -1,0 +1,62 @@
+{
+  "existing": {
+    "box_xyxy": [
+      387.27191162109375,
+      90.37567138671875,
+      544.7387084960938,
+      273.8960876464844
+    ],
+    "size": [
+      768,
+      512
+    ],
+    "source": "/workspace/avatar/research/aura/runs/rtx1-stableavatar-20261129-01/existing/native/reference.png",
+    "sha256": "99760f52fa47ae70a1d06cd4118691b90949f98b92efa3f6df1c8efaf1733e5c",
+    "note": "Reference-face ROI proxy, not a full human segmentation mask"
+  },
+  "fashion": {
+    "box_xyxy": [
+      288.6011047363281,
+      83.22537231445312,
+      493.1339416503906,
+      363.5829772949219
+    ],
+    "size": [
+      768,
+      512
+    ],
+    "source": "/workspace/avatar/research/aura/runs/rtx1-stableavatar-20261129-01/fashion/native/reference.png",
+    "sha256": "3cf190fac342a8db9b40cdd593c2b6901682bfb897d903b03f8889441beaa37f",
+    "note": "Reference-face ROI proxy, not a full human segmentation mask"
+  },
+  "grandmother": {
+    "box_xyxy": [
+      266.7369689941406,
+      78.8321533203125,
+      475.4532165527344,
+      360.1972351074219
+    ],
+    "size": [
+      768,
+      512
+    ],
+    "source": "/workspace/avatar/research/aura/runs/rtx1-stableavatar-20261129-01/grandmother/native/reference.png",
+    "sha256": "2856652194a75953de737182319823d97b2e9031ec97e4c9e9af5bf177016458",
+    "note": "Reference-face ROI proxy, not a full human segmentation mask"
+  },
+  "producer": {
+    "box_xyxy": [
+      333.4951477050781,
+      115.70425415039062,
+      436.635986328125,
+      248.81277465820312
+    ],
+    "size": [
+      768,
+      512
+    ],
+    "source": "/workspace/avatar/research/aura/runs/rtx1-stableavatar-20261129-01/producer/native/reference.png",
+    "sha256": "8b70fd5ee5b1e0872518c75122eb804a00df5a9dae0259480bb84608aac96799",
+    "note": "Reference-face ROI proxy, not a full human segmentation mask"
+  }
+}

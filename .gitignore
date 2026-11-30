@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv*/
+node_modules/
+# Runtime artifacts and model weights
+*.safetensors
+*.ckpt
+*.pt
+*.mp4
+*.wav
+*.jpg
+*.png
+**/demo/web_sessions/
+**/demo/outputs/
+**/demo/logs/

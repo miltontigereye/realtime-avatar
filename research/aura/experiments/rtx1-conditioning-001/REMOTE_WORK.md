@@ -1,0 +1,1 @@
+All work stays on rtx1 via SSH. See REALTIME_RESULTS.md for measured results, active launcher, source/evidence paths and rollback. Native 768x512 remains below 16 generated FPS; the validated paced mode is 672x448.

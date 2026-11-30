@@ -1,6 +1,6 @@
 # RTX Aura experiment results
 
-Updated: 2026-11-24 (Asia/Dhaka). Historical sections consolidate archived local baseline evidence and rtx1 reports. The FP8 feed-forward and 5B engineering-transfer sections add fresh measurements collected on this date.
+Updated: 2026-11-29 (Asia/Dhaka). Historical sections consolidate archived local baseline evidence and rtx1 reports. FP8 and 5B engineering measurements are from November 24; the StableAvatar-inspired overlap and SyncCache-inspired 1.3B/5B reuse pilots below were measured on November 29.
 
 This is the single maintained results ledger for RTX Aura. See [plan and milestones](rtx-aura-plan.md) for future work and [literature review](literature-aura-acceleration.md) for untested ideas. Earlier per-experiment reports are retained as historical evidence; statements in them that the demo was unchanged describe their writing time.
 
@@ -248,6 +248,410 @@ Attempts retained:
 - `self_ffn_bf16/`: expanded self-attention/FFN experiment stopped at the busy-demo preflight before model loading or timing. `PREFLIGHT_BUSY` and `preflight.log` are evidence of an unexecuted candidate, not a performance result. It was not retried after the FFN-only quality rejection.
 
 Reproduction entry points: `run.sh` accepts `--policy bf16` for the control or `--policy ffn` for the candidate, with `--chunks 20 --profile --quality` and a fresh `--out` directory. The paired layout uses `bf16/` and `ffn_bf16/` below a common run root. `judge.py` accepts that root with `--run` and the label `--candidate ffn_bf16`, using `environments/quality-20261123-01`. `summarize.py` regenerates `comparison.json`; `archive.py` creates source snapshots and `provenance.json`, including checkpoint/input hashes and package versions. The supplementary provenance records the actual imported `rtx1-conditioning-001/aura/model.py`; the initial BF16 manifest also hashed the root model file. Four focused policy/autocast tests pass locally and on rtx1; the GPU compatibility check is diagnostic, not a quality gate.
+
+## StableAvatar-inspired overlapping windows: do not deploy this configuration
+
+Measured 2026-11-29. Source: `experiments/rtx1-stableavatar-001/`. Immutable runs:
+`runs/rtx1-stableavatar-20261129-01` (four paired 16-second development cases) and
+`runs/rtx1-stableavatar-long-20261129-01` (preselected existing/producer cases,
+60 seconds each). Matching JSON, videos and short contact sheets are retained
+locally; raw sampled arrays remain on rtx1. `comparison.json` in the short run
+links the render, quality and stability evidence.
+
+**Decision: retain the current baseline.** This adaptation smooths some boundary
+proxies and improves lip-sync confidence in two short cases, but does not improve
+quality or identity consistently. It halves renderer throughput and fails the
+16 FPS playback deadline. No demo process or checkpoint was changed.
+
+### What was actually adapted
+
+This is a bounded, buffered adaptation of **Dynamic Weighted Sliding Windows**
+from [StableAvatar, Algorithm 1](https://arxiv.org/html/2508.08248v1), not a full
+StableAvatar reproduction. Four-latent-frame windows advance two frames;
+overlapping predictions refer to the same absolute timestamps. Logarithmic
+weights fuse x0 predictions after each denoising step except the first. With
+two overlap points, the log weights are [0, 1], identical to linear endpoint
+weights; this experiment cannot establish a special benefit of logarithmic
+weighting. Only the committed prefix enters rolling KV history, with four anchor
+and four recent frames retained and fixed storage for twelve frames including
+the current window. This changes AURA's trained window/context geometry.
+
+The **trained timestep-aware audio adapter and Audio Native Guidance were not
+implemented**. They are not drop-in replacements for AURA's released Mimi audio
+conditioning. No training or new data acquisition was performed.
+
+Matched settings: AURA-1.3B, one RTX PRO 6000 Blackwell Server Edition,
+768×512, four timesteps [1000,745,498,255], compiled static DiT blocks,
+SDPA, BF16 DiT with FP32 time/audio modules, and raw-latent FP16 LightTAE v2.
+The fresh control uses the unchanged native session. Same portraits, speech,
+seeds and precomputed live-Mimi feature partitions are used; candidate noise is
+sliced from the same seed-plus-canonical-block random tensors at matching
+timestamps. First-chunk decoder padding preserves the output clock.
+
+This is **buffered file evaluation**, not zero-lookahead streaming: overlapping
+model windows add 0.5 s of audio context beyond the emitted prefix; preserving
+one-second feature partitions adds up to another 0.5 s. Maximum additional audio
+lookahead is therefore 1 s. Future-context and changed-window effects are
+confounded with fusion; improvements cannot be attributed to fusion alone.
+
+### Short quality screen
+
+Independent established CPU judges: SyncNet with shifted/wrong-audio controls,
+FaceNet reference similarity, MTCNN coverage and sampled temporal/pixel proxies.
+One seed per development case; no held-out benchmark or statistical superiority
+claim. Values below come from `quality-overlap_log.json`.
+
+| Case | Sync confidence, baseline → overlap | Identity delta | Raw / mouth PSNR dB | Sampled temporal-change ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Existing | 5.604 → 5.923 | −0.0016 | 26.37 / 21.15 | 1.069 |
+| Fashion | 5.881 → 5.647 | −0.0001 | 26.47 / 21.13 | 1.107 |
+| Grandmother | 5.185 → 5.019 | −0.0460 | 24.54 / 19.37 | 1.225 |
+| Producer | 5.104 → 5.566 | −0.0138 | 27.17 / 21.75 | 0.958 |
+
+All four pass detection, sync-confidence/distance/offset regression limits, and
+shifted/wrong-audio controls. Sampled face coverage is 100% for both variants.
+Grandmother fails the −0.02 identity-delta limit. Fashion and grandmother fail
+the 1.10 temporal-change-ratio limit. Every case fails the existing ≥35 dB raw
+and mouth regression thresholds. Pixel disagreement includes changed motion;
+these failures are not proof of worse absolute perceptual quality, and the
+thresholds were not retroactively relaxed. No human audiovisual review passed.
+
+### Sixty-second stability screen
+
+Audio is looped from the same development inputs. First-versus-last-quarter
+reference similarity is a conditional identity proxy, not a universal drift
+metric. Boundary/interior ratios use the same half-second timestamps for both
+variants, including newly introduced candidate seams, on equally downsampled
+compressed videos. Lower movement alone could indicate freezing.
+
+| Case | Baseline identity, early → late | Overlap identity, early → late | Boundary/interior L1 ratio, baseline → overlap |
+| --- | ---: | ---: | ---: |
+| Existing | 0.9090 → 0.9130 | 0.9050 → 0.8996 | 1.045 → 1.004 |
+| Producer | 0.7040 → 0.6933 | 0.7008 → 0.7014 | 1.057 → 0.996 |
+
+The normalized boundary proxy improves in both cases; identity drift improves
+for producer and worsens for existing. Absolute half-second boundary L1 rises
+for existing (1.366 → 1.456) and falls for producer (1.646 → 1.570), so there is
+no consistent reduction in absolute transition change. Face coverage remains
+100%. These are two one-minute descriptive identity/transition screens, not
+long-duration lip-sync validation, a ten-minute sustained gate, or a human A/V
+quality result.
+
+### Renderer timing and correctness
+
+Timing pools matched output intervals after the first four output seconds in
+each case. Includes rendering, decoding and encoder submission; **excludes
+precomputed audio-feature extraction**, model setup/warm-up, encoder drain,
+network and display. Idle demo models remained resident; no concurrent inference
+was observed. These are unpaced renderer screens, not full live-service FPS.
+
+| Screen / profile | Frames / calls | Generation FPS | Mean / P50 / P95 / P99 / max, seconds per call | Deadline misses |
+| --- | ---: | ---: | --- | ---: |
+| Four 16 s cases / native | 768 / 48 | 22.907 | 0.6985 / 0.6975 / 0.7060 / 0.7086 / 0.7089 | 0/48 at 1 s |
+| Four 16 s cases / overlap | 768 / 96 | 11.623 | 0.6883 / 0.6891 / 0.6935 / 0.6950 / 0.6951 | 96/96 at 0.5 s |
+| Two 60 s cases / native | 1792 / 112 | 22.840 | 0.7005 / 0.7004 / 0.7141 / 0.7186 / 0.7223 | 0/112 at 1 s |
+| Two 60 s cases / overlap | 1792 / 224 | 11.450 | 0.6987 / 0.6964 / 0.7155 / 0.7202 / 0.7214 | 224/224 at 0.5 s |
+
+Each native call emits 16 frames; each overlap call emits eight. Comparing only
+per-call latency would hide the approximately doubled cost per output second.
+Streams/GPU and microphone-to-display latency were not established.
+
+Three focused CPU tests passed for matching canonical noise, timestamp/position
+handling, commit/eviction and bounded cache storage. In both fresh GPU runs,
+disabling overlap reproduced six native chunks exactly (maximum absolute
+decoded-video difference 0.0), through eviction and bounded RoPE. Media checks
+verify all eight short outputs contain 256 frames and all four long outputs
+contain 960 frames, at 768×512 and nominal 16 FPS with audio. AAC priming extends
+container durations by about 43 ms; exact average container rate is not used as
+the frame-count check. Full buffered file preprocessing is not claimed to have
+bounded memory solely because the window/KV/noise components do.
+
+Provenance: source/checkpoint/input hashes are in `metadata.json`;
+`evaluation-provenance.json` archives imported sources and evaluation package
+versions; `equivalence.json`, `media-validation.json`, `stability.json` and
+`comparison.json` provide the checks. The first short judge invocation failed
+before evaluation because the Sage environment lacked OpenCV (`judge-01.log`);
+the valid retry uses `environments/quality-20261123-01` (`judge-01b.log`). Failed
+attempts and raw evidence are preserved. The imported Sage and conditioning
+model/pipeline source files were SHA-256 identical.
+
+Reproduce with `bash experiments/rtx1-stableavatar-001/run.sh --out runs/<fresh-id>
+--seconds 16`; use `--seconds 60 --cases existing,producer` for the long screen.
+Run `judge.py --run <short-run>` in the quality environment and
+`judge.py --run <long-run> --cases existing,producer --stability-only` for long
+identity/transition measurements. `summarize.py --short <short-run> --long
+<long-run>` regenerates the comparison; `archive.py --run <run>` archives
+provenance. Helpers require the existing frozen rtx1 experiment dependencies.
+
+No milestone is closed by this pilot. A future trained audio-adapter experiment
+would need a separate data/training protocol and causal few-step validation.
+This negative overlap result does not establish that StableAvatar's trained
+adapter or guidance would fail.
+
+## SyncCache-inspired four-step residual reuse: no accepted improvement
+
+Measured 2026-11-29. Valid run: `runs/rtx1-synccache-20261129-04/`;
+implementation: `experiments/rtx1-synccache-001/`. **Retain the native baseline.**
+Neither candidate passes the predeclared quality-plus-speed requirement, so
+neither qualifies for the conditional longer test. No deployment or milestone
+change follows from this screen.
+
+### Adaptation and correctness
+
+This is an adaptation of [SyncCache](https://arxiv.org/html/2606.30849v1), not a
+reproduction of its complete method or reported 40/50-step experiments. It reuses
+per-block visual residuals while recomputing audio injection. AURA-1.3B uses
+768×512 output, four steps `[1000,745,498,255]`, BF16 transformer with FP32
+time/audio modules, FP16 LightTAE v2, SDPA and statically compiled blocks
+(`max-autotune-no-cudagraphs`) on one NVIDIA RTX PRO 6000 Blackwell Server Edition.
+Original one-second chunks and 16 FPS playback are retained: no extra audio
+lookahead, overlap, training or step reduction.
+
+Only the third denoising evaluation can reuse visual residuals; the first and
+final evaluations and block zero are always computed. `sync_late` reuses layers
+24–29 on that evaluation every chunk. `sync_adaptive` can reuse layers 1–29,
+gated by a first-block relative-L1 probe with face-region weight 2. The static
+face ROI comes from reference-image MTCNN detection outside the timed path; it
+is a proxy for human segmentation. Its threshold, **0.8306929916143417**, was
+fixed at the 25th percentile of eight native development chunks from the
+existing case before paired renders. There is no DP boundary-memory selection
+or memory-adaptive allocation. This calibration case is not held out.
+
+The inspected AURA implementation shares current K/V slots across denoising
+steps. Skipped blocks defer unread current-slot writes; the final full pass
+writes those slots before attention and before history advancement. Dirty-slot
+guards prohibit advancing history or starting a new chunk with deferred writes.
+This contract does not apply automatically to per-timestep history caches.
+Six decoded control chunks exactly match the unwrapped native renderer
+(maximum absolute difference **0.0** each), including eviction and bounded RoPE.
+The GPU control poisons deferred slots with NaNs before the final full pass to
+verify overwrite safety. Five focused CPU tests pass. Every variant recomputes
+all **44 audio injections per chunk**; preserving those operations alone does
+not guarantee preserved sync or identity.
+
+### Paired speed screen
+
+Four development cases, one seed each, 16 seconds per case and variant. Each row
+pools 48 calls / 768 output frames after removing the first four chunks per
+case. Includes live Mimi feature extraction, conditioning, rendering, decoding,
+packing/transfer and encoder submission. Excludes setup/warm-up, diagnostic raw
+sample storage, encoder drain, network, display and audio acquisition. The idle
+public demo's weights remained resident; no competing inference was observed.
+These are unpaced generation measurements, not microphone-to-display latency
+or established streams/GPU.
+
+| Variant | Generation FPS | Change | Mean / P50 / P95 / P99 / max, seconds per call | Reuse chunks | Skipped / scheduled visual blocks |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Native | 22.4236 | — | 0.71353 / 0.71314 / 0.71814 / 0.71850 / 0.71868 | 0/48 | 0/5760 |
+| Late layers | 23.4824 | +4.72% | 0.68136 / 0.68139 / 0.68676 / 0.68759 / 0.68813 | 48/48 | 288/5760 |
+| Adaptive | 23.6323 | +5.39% | 0.67704 / 0.71409 / 0.72076 / 0.72325 / 0.72505 | 12/48 | 348/5760 |
+
+All profiles have zero one-second deadline misses. Adaptive reuse activates only
+on the existing/calibration case (28.608 versus 22.376 FPS). The other three
+cases perform zero reuse, match the sampled control pixels and quality metrics,
+and are slightly slower: fashion 22.387 versus 22.510, grandmother 22.325 versus
+22.425, producer 22.300 versus 22.384 FPS. Its pooled gain is not a demonstrated
+general improvement, and its P99 is worse than native.
+
+Stage means / P99 in milliseconds; remaining percentiles are in `comparison.json`:
+
+| Variant | Mimi | Audio conditioning | DiT timeline | Decoder | Packing/transfer/queue |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Native | 19.01 / 21.72 | 0.49 / 0.88 | 666.91 / 669.89 | 22.56 / 23.00 | 4.50 / 7.72 |
+| Late layers | 18.39 / 19.23 | 0.50 / 1.41 | 635.53 / 638.92 | 22.52 / 22.82 | 4.35 / 6.95 |
+| Adaptive | 18.38 / 19.22 | 0.53 / 1.30 | 631.16 / 672.46 | 22.44 / 22.68 | 4.46 / 9.01 |
+
+GPU event timelines include host launch/gating gaps; packing uses wall time.
+These stages are not isolated kernel benchmarks and need not sum exactly to
+wall latency. All variants warm the same residual buffers: **1,368,391,680 bytes**
+plus **37,748,736 bytes** for the probe. This prototype is not memory optimized;
+no total-process peak-memory or sustained-memory improvement is established.
+
+### Quality decision
+
+Same automated thresholds as the preceding development screens: raw and mouth
+PSNR ≥35 dB, identity delta ≥−0.02, SyncNet confidence delta ≥−0.25, distance
+delta ≤+0.25, and temporal-change ratio ≤1.10, alongside detection and audio
+controls. No thresholds were relaxed after viewing results.
+
+| Variant / case | Sync confidence delta | FaceNet identity delta | Raw / mouth PSNR dB | Failed checks |
+| --- | ---: | ---: | ---: | --- |
+| Late / existing | +0.1833 | −0.02455 | 25.49 / 22.22 | Identity, raw, mouth, temporal |
+| Late / fashion | −0.3918 | −0.02695 | 30.74 / 27.76 | Identity, sync distance/confidence, raw, mouth |
+| Late / grandmother | −0.4442 | −0.03319 | 25.57 / 21.56 | Identity, sync confidence, raw, mouth, temporal |
+| Late / producer | −0.1534 | −0.09674 | 26.86 / 27.01 | Identity, raw, mouth |
+| Adaptive / existing | +0.2091 | −0.04170 | 25.96 / 23.32 | Identity, raw, mouth, temporal |
+| Adaptive / other three | 0 | 0 | Identical sampled pixels | None; zero reuse and no speed gain |
+
+Late-layer temporal ratios are 1.147 for existing and 1.129 for grandmother;
+adaptive existing is 1.331. Face coverage is 100% except native/adaptive producer
+at 63/64 (98.44%); all pass the 95% coverage limit. Shifted- and wrong-audio
+controls pass. FaceNet is an identity proxy, and pixel disagreement includes
+changed motion; these failures do not establish worse absolute perceptual
+quality. No human audiovisual review or sustained stability test was completed.
+The narrow conclusion is that these four-step policies fail the unchanged
+quality-preservation screen, not that the full published SyncCache method fails.
+
+### Evidence and reproduction
+
+All twelve MP4s pass media checks: 256 frames each, 768×512, nominal 16 FPS,
+with audio. AAC priming adds approximately 43 ms to container duration. Local
+copies include outputs, eight comparison contact sheets, quality/timing JSONs,
+source snapshots, and provenance; raw sampled arrays remain on rtx1.
+`metadata.json`, `checkpoint-provenance.json`, `evaluation-provenance.json`,
+`text-context-provenance.json`, `equivalence.json`, `cache-memory.json` and
+`media-validation.json` record the source/input/weight hashes and checks.
+
+Failed attempts are preserved: `-01` lacked the wrapper's `.cross_attn`
+interface; `-02` stopped before model loading because an early judge had created
+the renderer's output directory; `-03` failed the compiled standalone K/V-prefix
+numerical-equivalence check before measured renders. That shortcut was removed
+in favor of final native writes plus poison validation. No discrepancy magnitude
+or cause was established for `-03`. The valid `-04` run reused the exact saved
+default-prompt embedding from `-03` to avoid repeated CPU T5 loading; all variants
+share that tensor and its provenance. None of the failed attempts contributes
+timing or quality results.
+
+On rtx1, run `bash experiments/rtx1-synccache-001/run.sh --out runs/<fresh-id>`;
+optionally pass `--text-context <saved-default-prompt-tensor>`. The quality
+environment is `environments/quality-20261123-01/bin/python`: invoke
+`experiments/rtx1-synccache-001/judge.py --run runs/<fresh-id>` after rendering.
+Run `summarize.py --run <run>` and `archive.py --run <run>` from the same
+experiment directory using the appropriate existing Python environment. These
+helpers refuse evidence overwrite and depend on the frozen prior AURA helpers.
+
+## SyncCache-inspired reuse on 5B: small speed gain, quality gate fails
+
+Measured 2026-11-29. Run: `runs/rtx1-synccache5b-20261129-01/`;
+source/config: `experiments/rtx1-synccache5b-001/`. **Retain native 5B.**
+Neither candidate satisfies the predeclared quality-plus-speed gate. No longer
+screen, deployment change or milestone closure follows from this comparison.
+
+### Matched 5B profile and checks
+
+AURA-5B at **1280×704**, four steps `[1000,745,498,255]`, BF16 DiT except
+FP32 time/audio modules, FP16 Wan 2.2 LightTAE v2, SDPA, static compiled blocks
+(`max-autotune-no-cudagraphs`), one NVIDIA RTX PRO 6000 Blackwell Server Edition.
+Live Wav2Vec2 uses its existing bounded 1.28-second left-context window and
+current-block audio, with no added future block or lookahead. Original 16-frame
+chunks last **0.64 seconds at 25 FPS playback**. Audio acquisition, network and
+display are excluded from generation timing; 0.64-second block acquisition is
+not evidence of zero live latency.
+
+Same reuse policy as the preceding 1.3B pilot: only the third evaluation can
+reuse; layers 24–29 for `sync_late`, layers 1–29 gated by the first-block,
+face-weighted relative-L1 probe for `sync_adaptive`. Audio injection is recomputed
+all 44 times per chunk, and final native K/V writes are mandatory. Face ROIs
+were detected from the existing 5B reference PNGs; latent patch spacing is
+32 pixels, versus 16 in 1.3B. The adaptive threshold **0.7911512851715088** is
+the 25th percentile of 13 native calibration chunks (8.32 seconds), fixed before
+paired renders; face-region weight remains 2. Calibration uses the existing
+case, so it is not held out. No human segmentation, DP allocation or training.
+
+Five CPU policy tests pass locally; test package versions and source hash are
+in archived `cpu-tests.json`. On rtx1, six decoded chunks match the unwrapped
+native renderer exactly, maximum absolute difference **0.0** each, including
+K/V eviction and poisoned-current-slot overwrite safety. Native 5B has
+`rope_reindex=False`, preserved here; this is not a bounded-RoPE validation.
+The saved default-prompt embedding is shared by all variants. Before cross-size
+reuse, actual SHA-256 checks verified identical T5 weights and every tokenizer
+file in the Wan 2.1/2.2 repositories (`text-transfer.json`).
+
+### Timing
+
+Four paired 16-second development cases, one seed each; 25 chunks / 400 output
+frames per clip. Remove the first seven chunks (4.48 seconds) per case. Each
+aggregate row measures **72 calls / 1152 output frames**. Includes live audio
+feature extraction, conditioning, DiT, decoder, packing/transfer and encoder
+submission. Excludes initialization, compilation/warm-up, diagnostic raw sample
+storage, encoder drain, audio acquisition, network and display. An independent
+CPU quality worker overlaps rendering on the host; the public demo stays idle
+with its weights resident and no observed competing GPU inference. These short,
+ordered single-run measurements do not establish statistical superiority.
+
+| Variant | Generation FPS | Change | Mean / P50 / P95 / P99 / max, seconds per call | Reuse chunks | Skipped / scheduled blocks |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Native | 17.5968 | — | 0.90925 / 0.91055 / 0.91794 / 0.92015 / 0.92067 | 0/72 | 0/8640 |
+| Late layers | 18.5405 | +5.36% | 0.86298 / 0.87081 / 0.87767 / 0.87843 / 0.87885 | 72/72 | 432/8640 |
+| Adaptive | 18.5366 | +5.34% | 0.86316 / 0.91383 / 0.92149 / 0.92494 / 0.92557 | 18/72 | 522/8640 |
+
+**All 72 measured calls in every variant miss the 0.64-second playback deadline.**
+None reaches native 25 FPS playback. Adaptive has a worse median/P99 than native;
+its entire reuse gain is confined to the calibration case, 22.273 versus 17.637
+FPS. The other cases do zero reuse and run slightly slower: fashion 17.626
+versus 17.636, grandmother 17.499 versus 17.533, producer 17.540 versus 17.582.
+Their 64 sampled frames per case are pixel-identical to native
+(`zero-reuse-equivalence.json`). There is no matched-compute mechanism ablation
+establishing that adaptive gating is better than fixed reuse.
+
+Stage means / P99, milliseconds; full percentiles in `comparison.json`:
+
+| Variant | Wav2Vec2 | Audio conditioning | DiT timeline | Decoder | Packing/transfer/queue |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Native | 10.05 / 13.01 | 0.94 / 1.35 | 832.30 / 837.58 | 15.55 / 15.71 | 50.31 / 57.47 |
+| Late layers | 9.74 / 10.11 | 0.90 / 1.16 | 794.76 / 798.29 | 15.55 / 15.70 | 41.96 / 55.23 |
+| Adaptive | 10.16 / 14.19 | 0.98 / 1.35 | 789.35 / 840.38 | 15.55 / 15.69 | 47.01 / 60.38 |
+
+GPU timelines include host launch/gating/preprocessing gaps; packing is wall
+time. Encoding backpressure and CPU activity can affect wall speed; stages are
+not isolated kernel costs and need not sum exactly. All variants warm identical
+residual buffers, **1,567,948,800 bytes** plus **43,253,760 probe bytes**. Whole-run
+PyTorch peaks, including setup/verification, are 22,060,218,368 allocated and
+22,382,903,296 reserved bytes for the experiment process; they exclude the
+separate demo process and are not per-variant peak-memory gains.
+
+### Quality and comparison with 1.3B
+
+Same automated limits as the 1.3B screen, including ≥35 dB raw/mouth PSNR,
+identity delta ≥−0.02 and temporal ratio ≤1.10. No post-hoc threshold changes.
+
+| Variant / case | Sync confidence delta | FaceNet identity delta | Raw / mouth PSNR dB | Failed checks |
+| --- | ---: | ---: | ---: | --- |
+| Late / existing | −0.1497 | +0.00290 | 27.28 / 24.69 | Raw, mouth |
+| Late / fashion | +0.0221 | +0.01470 | 27.85 / 23.70 | Raw, mouth |
+| Late / grandmother | +0.0754 | −0.01152 | 27.82 / 23.52 | Raw, mouth |
+| Late / producer | −0.0166 | −0.02061 | 26.46 / 24.08 | Identity, raw, mouth |
+| Adaptive / existing | +0.0266 | −0.00560 | 27.37 / 24.92 | Raw, mouth, temporal |
+| Adaptive / other three | 0 | 0 | Identical sampled pixels | None; zero reuse |
+
+All sync-distance/confidence/offset limits, informative-baseline checks, detection
+limits, shifted-audio and wrong-audio controls pass. Late-layer temporal ratios
+are 1.075 / 0.970 / 0.978 / 1.032 for existing/fashion/grandmother/producer;
+adaptive existing is **1.148**, above the 1.10 limit. Detection is 100% except
+late producer at **61/64 (95.31%)**, just above the 95% gate. Producer's identity
+failure is also narrow (−0.02061 versus −0.02); these are proxies, not definitive
+perceptual judgments. Pixel differences include changed motion. No human
+A/V review or sustained stability claim is established.
+
+Unlike the 1.3B late-layer trial, the 5B version passes automated sync limits
+in all cases and identity limits in three of four. This is a descriptive
+within-model regression comparison, not evidence that 5B has universally better
+quality. Both sizes fail the complete quality-preservation gate. 1.3B was tested
+at 768×512 / 16 FPS playback with Mimi and a Wan 2.1 decoder, versus 5B at
+1280×704 / 25 FPS playback with Wav2Vec2 and a Wan 2.2 decoder; absolute FPS
+across sizes does not isolate model size.
+
+### Evidence and reproduction
+
+`comparison.json`, full `quality-*.json`, `equivalence.json`,
+`zero-reuse-equivalence.json`, `calibration.json`, `cache-memory.json`,
+`checkpoint-provenance.json`, `evaluation-provenance.json` and archived sources
+record settings, hashes, failures and decision. All twelve MP4s pass media
+validation: 400 frames each, 1280×704, nominal 25 FPS, with audio. AAC priming
+adds approximately 43 ms to container duration. Videos, JSON, logs and eight
+contact sheets are retained locally under the matching run ID; raw arrays stay
+on rtx1. No failed render attempt contributes results. The remote GPU environment
+lacked pytest; focused tests ran in the local environment and GPU equivalence
+ran in the actual rtx1 runtime.
+
+Reproduce on rtx1 with `bash experiments/rtx1-synccache5b-001/run.sh --out
+runs/<fresh-id> --text-context <verified-default-prompt-tensor>`; the default
+without cached context also loads T5 normally. The transfer check and prepared
+ROIs must exist before execution. Run `judge.py --run <run>` in
+`environments/quality-20261123-01`; then `summarize.py --run <run>`,
+`checkpoint_provenance.py --run <run>` and `archive.py --run <run>` using the
+appropriate existing environments. Evidence writers refuse overwrite. No
+service configuration was changed.
 
 ## Failures, limitations and pending work
 

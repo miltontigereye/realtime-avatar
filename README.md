@@ -19,3 +19,5 @@ python tools/export_research_sources.py /path/to/RealTime-Avatar /path/to/new-ex
 ```
 
 The complete reference papers, including figures and equations, are in [`docs/papers/`](docs/papers/). Lossless PDF copies are paired with searchable text under `docs/papers/text/`. See the paper manifest for compression and verification details.
+
+The [RTX 1 AURA demo snapshot](research/aura/experiments/rtx1-5b-optimized-001/README.md) includes the deployed launcher and runtime dependencies. The November 29 overlap and cache experiments are preserved under `research/aura/experiments/`; their outcomes and limitations are recorded in the maintained AURA results ledger.

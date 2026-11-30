@@ -160,13 +160,14 @@
     "aura": {
       "revision": "c06aa7dc8b850405273345089da521454ffd607e",
       "upstream": "https://github.com/kyutai-labs/aura.git",
-      "files": 40,
-      "bytes": 253329,
+      "files": 228,
+      "bytes": 1322580,
       "excluded_by_reason": {
         "metadata_or_symlink": 2,
         "non_source_or_data_format": 3
       },
-      "submodules": []
+      "submodules": [],
+      "snapshot_update": "2026-11-30: RTX 1 deployed demo and dependency source; local November 29 experiment source. Original exclusion counts describe the initial local export."
     },
     "sparkdiffusion": {
       "revision": null,
@@ -28793,6 +28794,758 @@
     "sparkdiffusion/LICENSE.txt": {
       "bytes": 11356,
       "sha256": "7382b1cf711e7a7c7af9816e0e07b49b91e7149b7c6d347225f98800fcb1f1c2"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/LICENSE.txt": {
+      "bytes": 1928,
+      "sha256": "9a99812253bed3dc3d0efe61db4a87235c8bcd96b67ab91ef9927d13c55a307e"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/archive.py": {
+      "bytes": 2642,
+      "sha256": "f5b14b1362f9124f0783d0c0fc5c3fe58a8beb691f954739593264da99ba8887"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/__init__.py": {
+      "bytes": 91,
+      "sha256": "c5fbe7dcd66ae0f31a03ef8fb37ec75d3d73cb9cfada9ce8e70839e6521c24d1"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/audio.py": {
+      "bytes": 2825,
+      "sha256": "00b99ca9d630875ec83c10cccbc2577a5bcfcb1971fbae1d1412a4ae3fcc3f23"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/configs.py": {
+      "bytes": 3147,
+      "sha256": "0c285233e0a1a6f3f47993cc7a4337cc6d7e4752758a314271f6ebc53eea7eb1"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/kv_cache.py": {
+      "bytes": 3407,
+      "sha256": "e4e34a109326b0fbf0f0d5850213ad0efcd9c15247c1f94d4c4538c3ae2498c4"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/model.py": {
+      "bytes": 18253,
+      "sha256": "3ad568fa89237e7dbb93f578c21ef183e41e79e2de58f46c8ed8b349941e67b9"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/pipeline.py": {
+      "bytes": 11098,
+      "sha256": "8431a6d742e6004a11b1a5594eb8389e1c7501569c94772b350b1442bc570b8f"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/streaming_audio.py": {
+      "bytes": 3753,
+      "sha256": "e2e2dd4a4f4675f20910546c084268e0f981ca55e7d4b21a3ae51c6cdd9bad81"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/wan/__init__.py": {
+      "bytes": 237,
+      "sha256": "56b2c4dfb57cb2f893f96d71d7062eb325423b6137a093db17cd591fa3935ae8"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/wan/t5.py": {
+      "bytes": 17054,
+      "sha256": "7a4dcb32c33c0e6bdb1e27858ce51a2c1a6fc5ba2682c3600e49716ec09a989b"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/wan/tokenizers.py": {
+      "bytes": 2533,
+      "sha256": "2b7f7eb41ceb095ba3875be85629800e6b66ddab7db3c6dc761842f8c7ab0fc5"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/wan/vae2_1.py": {
+      "bytes": 23339,
+      "sha256": "232d2d22e27d3d60b2c2f589ff61d45a93deea05400c7ecfe2b9468e86997dd6"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/aura/wan/vae2_2.py": {
+      "bytes": 31948,
+      "sha256": "1dd74b123828563917ec35b3211ecd94204baf341f69ecc92beef94a03144fa7"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/benchmark_web.py": {
+      "bytes": 9716,
+      "sha256": "c7fc7a235992c8e355c21e203838440a2ce09093090febc62274cf11e263b0ff"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/check_browser.py": {
+      "bytes": 2836,
+      "sha256": "9b00d4838df1ce0c2ac2cffc2e53c408bb6c72179f38d4f08ba5f9cf2e74007b"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/check_correctness.py": {
+      "bytes": 3104,
+      "sha256": "b0c36422eb291e5a9279f5d492a060af5488573b2655785abf635499550817d3"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/fused_audio.py": {
+      "bytes": 903,
+      "sha256": "acc2250cf46250435438b75841a0d123f5935ec1ca480da9285275a5ba7ad8e4"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/judge_quality.py": {
+      "bytes": 10884,
+      "sha256": "7c578dcd4cf351b8869dc600648c1528dd562155f89e8d8766c725c25fe21f00"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/prepare_web.py": {
+      "bytes": 2269,
+      "sha256": "1d4b8aa4a364324a7d820094de563679d3ecbff9ad738163c8c53664143f05f4"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/promote.py": {
+      "bytes": 3111,
+      "sha256": "3a1e151103f2f0614e131ede76955a638673a47fcd751df2e9c301e8ab2db705"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/rope_variants.py": {
+      "bytes": 1132,
+      "sha256": "38cad77666446495d0f152876b58753988aef0e61642e5a49be22013e3f5afef"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/run_server.sh": {
+      "bytes": 566,
+      "sha256": "ef911f4358068cd6f49f5bf804c24ea73e6d3824d767a3230a1ee8cf2dae35da"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/screen_quality.py": {
+      "bytes": 5296,
+      "sha256": "c693dd853a8a6ab1d350faf70f32bb782a6a9dde21f711a6a2e828f7e24ecd1f"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/serve_optimized.py": {
+      "bytes": 4177,
+      "sha256": "5a6028b15cfa878abe6e85f07b501c22325bbdc9988383c1fe5cddb9140f8ab1"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/taehv_decoder.py": {
+      "bytes": 1999,
+      "sha256": "c3817869470f5d779e0b66cf80115443deedb3ee584db494fb828188063af802"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/validate.sh": {
+      "bytes": 1076,
+      "sha256": "1f1cf503cbcff8ac6836367985d03a922ae1acda59967ad3c1b9e0dbdbce5b1a"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/README.md": {
+      "bytes": 6238,
+      "sha256": "a614ea9e69c50e80a460bd17b1c74d8ba0f4790e55a0b3df9dcf0b272bb0e44c"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/__init__.py": {
+      "bytes": 47,
+      "sha256": "f322306653e3ad80a9bbc940fe424175bb70432f2ba5da16aaa4e1860ffac94b"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/media.py": {
+      "bytes": 5145,
+      "sha256": "038cde2be175356df156da92870ef8b2ac45c326bc26ae25e24614fc684e38a2"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/server.py": {
+      "bytes": 17327,
+      "sha256": "cce16a173488309ff7ffab8405888ccf397edd1aedcc9cd31a1cc966c300ca7b"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/static/app.js": {
+      "bytes": 27424,
+      "sha256": "0f0be2698a6279cc1ec4295b586d26d8f629cd28f3093c017d88a9bbb59677c7"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/static/index.html": {
+      "bytes": 8245,
+      "sha256": "e0713adfc9ec2911fe5c65aa89528e438e33edf2f0bcbccb819a16ae6ddafad8"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/static/mic-worklet.js": {
+      "bytes": 1160,
+      "sha256": "82e5548e9e04763313a0c98449f090e252e68237bc482fd012409583fb386154"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/web/static/style.css": {
+      "bytes": 13756,
+      "sha256": "d489040ef4eb57a407df9a2f502cf355d66a8c187f9aac2cf4eff790129cfa1b"
+    },
+    "aura/experiments/rtx1-conditioning-001/LICENSE.txt": {
+      "bytes": 1928,
+      "sha256": "9a99812253bed3dc3d0efe61db4a87235c8bcd96b67ab91ef9927d13c55a307e"
+    },
+    "aura/experiments/rtx1-conditioning-001/REALTIME_RESULTS.md": {
+      "bytes": 4874,
+      "sha256": "2a26438fd546d349069b9af502de38903d96dbf57b26906f44cc72fbb7840154"
+    },
+    "aura/experiments/rtx1-conditioning-001/REMOTE_WORK.md": {
+      "bytes": 215,
+      "sha256": "af0d5609585a8aea01cf2fcb360564ab8d80406750060bd087d97eccbf1bc2d4"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/__init__.py": {
+      "bytes": 91,
+      "sha256": "c5fbe7dcd66ae0f31a03ef8fb37ec75d3d73cb9cfada9ce8e70839e6521c24d1"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/audio.py": {
+      "bytes": 2825,
+      "sha256": "00b99ca9d630875ec83c10cccbc2577a5bcfcb1971fbae1d1412a4ae3fcc3f23"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/configs.py": {
+      "bytes": 3147,
+      "sha256": "0c285233e0a1a6f3f47993cc7a4337cc6d7e4752758a314271f6ebc53eea7eb1"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/kv_cache.py": {
+      "bytes": 3407,
+      "sha256": "e4e34a109326b0fbf0f0d5850213ad0efcd9c15247c1f94d4c4538c3ae2498c4"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/model.py": {
+      "bytes": 18253,
+      "sha256": "3ad568fa89237e7dbb93f578c21ef183e41e79e2de58f46c8ed8b349941e67b9"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/pipeline.py": {
+      "bytes": 11098,
+      "sha256": "8431a6d742e6004a11b1a5594eb8389e1c7501569c94772b350b1442bc570b8f"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/streaming_audio.py": {
+      "bytes": 3753,
+      "sha256": "e2e2dd4a4f4675f20910546c084268e0f981ca55e7d4b21a3ae51c6cdd9bad81"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/wan/__init__.py": {
+      "bytes": 237,
+      "sha256": "56b2c4dfb57cb2f893f96d71d7062eb325423b6137a093db17cd591fa3935ae8"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/wan/t5.py": {
+      "bytes": 17054,
+      "sha256": "7a4dcb32c33c0e6bdb1e27858ce51a2c1a6fc5ba2682c3600e49716ec09a989b"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/wan/tokenizers.py": {
+      "bytes": 2533,
+      "sha256": "2b7f7eb41ceb095ba3875be85629800e6b66ddab7db3c6dc761842f8c7ab0fc5"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/wan/vae2_1.py": {
+      "bytes": 23339,
+      "sha256": "232d2d22e27d3d60b2c2f589ff61d45a93deea05400c7ecfe2b9468e86997dd6"
+    },
+    "aura/experiments/rtx1-conditioning-001/aura/wan/vae2_2.py": {
+      "bytes": 31948,
+      "sha256": "1dd74b123828563917ec35b3211ecd94204baf341f69ecc92beef94a03144fa7"
+    },
+    "aura/experiments/rtx1-conditioning-001/benchmark_autotune.py": {
+      "bytes": 7931,
+      "sha256": "f6b1164dd7aed43d14c7cf549a2b77029f66b4f82eb317ccbae2a9188b7dc9d6"
+    },
+    "aura/experiments/rtx1-conditioning-001/benchmark_conditioning.py": {
+      "bytes": 7728,
+      "sha256": "6a4993065cff4c7bb46323e29ff657bffefdea6dd7584cf1312717402910c0a6"
+    },
+    "aura/experiments/rtx1-conditioning-001/benchmark_rope.py": {
+      "bytes": 11360,
+      "sha256": "45aaee5be400e6faa7a9b1413e9dcc544834ad3d39e9e0c383ab5360f2b616dd"
+    },
+    "aura/experiments/rtx1-conditioning-001/benchmark_static.py": {
+      "bytes": 8368,
+      "sha256": "6141a82e22efba8e4ef947c86a48a21e710a1fa139bb454eedf7e88b3cb0002a"
+    },
+    "aura/experiments/rtx1-conditioning-001/benchmark_sustained.py": {
+      "bytes": 6211,
+      "sha256": "0c94ff46c6343221cfb9e444616db0e53f15df90995b072de872435818374cca"
+    },
+    "aura/experiments/rtx1-conditioning-001/benchmark_web_fast.py": {
+      "bytes": 9507,
+      "sha256": "26f6f39897015d25fddee01a2589499a58b311b31533ee7645c6212798fd463d"
+    },
+    "aura/experiments/rtx1-conditioning-001/fused_audio.py": {
+      "bytes": 903,
+      "sha256": "acc2250cf46250435438b75841a0d123f5935ec1ca480da9285275a5ba7ad8e4"
+    },
+    "aura/experiments/rtx1-conditioning-001/micro_attention.py": {
+      "bytes": 1515,
+      "sha256": "33f5a8d9701009937e81374289165b04be96ef09dfaf070534e72a2234d94fd6"
+    },
+    "aura/experiments/rtx1-conditioning-001/paced_check.py": {
+      "bytes": 4451,
+      "sha256": "54cf42103d33f506a279e6f77114414080396288c66bce621bb54ae7788d27af"
+    },
+    "aura/experiments/rtx1-conditioning-001/profile_compiled.py": {
+      "bytes": 2381,
+      "sha256": "e26da77d67ccb77b72b26c1072919cd461fa36626d295f3f76859e1c14d0c9c2"
+    },
+    "aura/experiments/rtx1-conditioning-001/reference_vae2_1.py": {
+      "bytes": 23273,
+      "sha256": "0a8712ef585b92b3a46a439d71554a8af86f240ca90a36951baa5a78d301e519"
+    },
+    "aura/experiments/rtx1-conditioning-001/rope_variants.py": {
+      "bytes": 1132,
+      "sha256": "38cad77666446495d0f152876b58753988aef0e61642e5a49be22013e3f5afef"
+    },
+    "aura/experiments/rtx1-conditioning-001/run_autotune.sh": {
+      "bytes": 468,
+      "sha256": "083e48dd8c0fa1cf9a5e1fd31e8548cabe04968c2089dc8832811242311f8a19"
+    },
+    "aura/experiments/rtx1-conditioning-001/run_conditioning.sh": {
+      "bytes": 472,
+      "sha256": "9d73d04e490ca757c4bfe79fc15678c7575c2c2be2cd7597549de22c6aaa9064"
+    },
+    "aura/experiments/rtx1-conditioning-001/run_fast_server.sh": {
+      "bytes": 465,
+      "sha256": "ef3fa20e3dcc04cb81d357979ac4a1b4d53cb38457c42b66abf002325b82f309"
+    },
+    "aura/experiments/rtx1-conditioning-001/run_profile.sh": {
+      "bytes": 466,
+      "sha256": "8020db012cfdc07d6b6eaaf853bb9a59e3a5240103ef4b6d221ca1d6b3ddfe5e"
+    },
+    "aura/experiments/rtx1-conditioning-001/run_static.sh": {
+      "bytes": 466,
+      "sha256": "27578c4464286716b05d741156522e5d19f89235509e2fa706e5d83dd8c4315b"
+    },
+    "aura/experiments/rtx1-conditioning-001/run_sustained.sh": {
+      "bytes": 469,
+      "sha256": "06ab4aa88ac39aa0d85f84699ac36e8d1d6c651538d7585ea76507eb969fcc7c"
+    },
+    "aura/experiments/rtx1-conditioning-001/run_web_check.sh": {
+      "bytes": 439,
+      "sha256": "ecb5e9f8ba8c99925f4f763c345c8bd15f0721abdb1d43d93c08b50431331d3b"
+    },
+    "aura/experiments/rtx1-conditioning-001/serve_fast.py": {
+      "bytes": 2760,
+      "sha256": "96d1d5beb0c8ad5165fc0b95e4df61f9b03dd9b1f8d2b70e689b5aa6aadef91e"
+    },
+    "aura/experiments/rtx1-conditioning-001/stable_vae_cache.py": {
+      "bytes": 1139,
+      "sha256": "c104ae15db32b2867bab372262832e20c5c6fa39b13163811a06c84f1c6db48a"
+    },
+    "aura/experiments/rtx1-conditioning-001/tests/test_conditioning_cache.py": {
+      "bytes": 1675,
+      "sha256": "ba44529e3aa885db1a2cdf8e71bc001b62a7eeaf70c5332544f4a709cb7b556f"
+    },
+    "aura/experiments/rtx1-conditioning-001/tests/test_fast_warmup.py": {
+      "bytes": 1723,
+      "sha256": "65cf7025697f6e2670d7af95fde347eeaf600f6069c7a99ca30cc1666adae408"
+    },
+    "aura/experiments/rtx1-conditioning-001/tests/test_gpu_pixels.py": {
+      "bytes": 794,
+      "sha256": "efebdf8c6cc33dcc25af2f1bb57fdbef4ede2d3e58d84cf9692e4f64183ebae6"
+    },
+    "aura/experiments/rtx1-conditioning-001/tests/test_rope_precision.py": {
+      "bytes": 1365,
+      "sha256": "a69b45a68884f398636af31d24139fbdf79cf50069c8d6188c236091992f8f72"
+    },
+    "aura/experiments/rtx1-conditioning-001/tests/test_vae_compile_guard.py": {
+      "bytes": 2857,
+      "sha256": "9588eab1c8a4eb94739c35f8dad222e5c705f4accb0124920fc166e1e694698a"
+    },
+    "aura/experiments/rtx1-conditioning-001/tests/test_web_stream.py": {
+      "bytes": 6802,
+      "sha256": "904b0ebafe495db4958c00207e2733d9bc0ffbd6768c5db5533411d9345a5b63"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/README.md": {
+      "bytes": 6238,
+      "sha256": "a614ea9e69c50e80a460bd17b1c74d8ba0f4790e55a0b3df9dcf0b272bb0e44c"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/__init__.py": {
+      "bytes": 47,
+      "sha256": "f322306653e3ad80a9bbc940fe424175bb70432f2ba5da16aaa4e1860ffac94b"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/media.py": {
+      "bytes": 5145,
+      "sha256": "88002c90309d20707dcecf1d709c663786f24601bdc9592de35c13f37e2c467e"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/server.py": {
+      "bytes": 17329,
+      "sha256": "632ad739015c547bbc789a1702464e6bf6196178b0ab2e37a0a5ac02a6ec78a6"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/static/app.js": {
+      "bytes": 25515,
+      "sha256": "7fc3644a177048e2669e5e27f55c60a2bf48877e61d994ac15acefc4e5f73b47"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/static/index.html": {
+      "bytes": 7885,
+      "sha256": "43c5752efaf54a1f30c667816d3ccaec991091756fb2cf894e246fd658e1831b"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/static/mic-worklet.js": {
+      "bytes": 1160,
+      "sha256": "82e5548e9e04763313a0c98449f090e252e68237bc482fd012409583fb386154"
+    },
+    "aura/experiments/rtx1-conditioning-001/web/static/style.css": {
+      "bytes": 13756,
+      "sha256": "d489040ef4eb57a407df9a2f502cf355d66a8c187f9aac2cf4eff790129cfa1b"
+    },
+    "aura/experiments/rtx1-sage-001/LICENSE.txt": {
+      "bytes": 1928,
+      "sha256": "9a99812253bed3dc3d0efe61db4a87235c8bcd96b67ab91ef9927d13c55a307e"
+    },
+    "aura/experiments/rtx1-sage-001/RESULTS.md": {
+      "bytes": 6173,
+      "sha256": "fa9fb9f1e2e330cd09ca5c1c09a22eab483022eac85cab99228ee81353acae28"
+    },
+    "aura/experiments/rtx1-sage-001/aura/__init__.py": {
+      "bytes": 91,
+      "sha256": "c5fbe7dcd66ae0f31a03ef8fb37ec75d3d73cb9cfada9ce8e70839e6521c24d1"
+    },
+    "aura/experiments/rtx1-sage-001/aura/audio.py": {
+      "bytes": 2825,
+      "sha256": "00b99ca9d630875ec83c10cccbc2577a5bcfcb1971fbae1d1412a4ae3fcc3f23"
+    },
+    "aura/experiments/rtx1-sage-001/aura/configs.py": {
+      "bytes": 3147,
+      "sha256": "0c285233e0a1a6f3f47993cc7a4337cc6d7e4752758a314271f6ebc53eea7eb1"
+    },
+    "aura/experiments/rtx1-sage-001/aura/kv_cache.py": {
+      "bytes": 3407,
+      "sha256": "e4e34a109326b0fbf0f0d5850213ad0efcd9c15247c1f94d4c4538c3ae2498c4"
+    },
+    "aura/experiments/rtx1-sage-001/aura/model.py": {
+      "bytes": 18253,
+      "sha256": "3ad568fa89237e7dbb93f578c21ef183e41e79e2de58f46c8ed8b349941e67b9"
+    },
+    "aura/experiments/rtx1-sage-001/aura/pipeline.py": {
+      "bytes": 11098,
+      "sha256": "8431a6d742e6004a11b1a5594eb8389e1c7501569c94772b350b1442bc570b8f"
+    },
+    "aura/experiments/rtx1-sage-001/aura/streaming_audio.py": {
+      "bytes": 3753,
+      "sha256": "e2e2dd4a4f4675f20910546c084268e0f981ca55e7d4b21a3ae51c6cdd9bad81"
+    },
+    "aura/experiments/rtx1-sage-001/aura/wan/__init__.py": {
+      "bytes": 237,
+      "sha256": "56b2c4dfb57cb2f893f96d71d7062eb325423b6137a093db17cd591fa3935ae8"
+    },
+    "aura/experiments/rtx1-sage-001/aura/wan/t5.py": {
+      "bytes": 17054,
+      "sha256": "7a4dcb32c33c0e6bdb1e27858ce51a2c1a6fc5ba2682c3600e49716ec09a989b"
+    },
+    "aura/experiments/rtx1-sage-001/aura/wan/tokenizers.py": {
+      "bytes": 2533,
+      "sha256": "2b7f7eb41ceb095ba3875be85629800e6b66ddab7db3c6dc761842f8c7ab0fc5"
+    },
+    "aura/experiments/rtx1-sage-001/aura/wan/vae2_1.py": {
+      "bytes": 23339,
+      "sha256": "232d2d22e27d3d60b2c2f589ff61d45a93deea05400c7ecfe2b9468e86997dd6"
+    },
+    "aura/experiments/rtx1-sage-001/aura/wan/vae2_2.py": {
+      "bytes": 31948,
+      "sha256": "1dd74b123828563917ec35b3211ecd94204baf341f69ecc92beef94a03144fa7"
+    },
+    "aura/experiments/rtx1-sage-001/benchmark_conditioning.py": {
+      "bytes": 7728,
+      "sha256": "6a4993065cff4c7bb46323e29ff657bffefdea6dd7584cf1312717402910c0a6"
+    },
+    "aura/experiments/rtx1-sage-001/benchmark_native.py": {
+      "bytes": 3179,
+      "sha256": "84f9eac104b03b0213517d0d9f5967cc8712927ac461eab3e3cd337887ff9172"
+    },
+    "aura/experiments/rtx1-sage-001/benchmark_sage.py": {
+      "bytes": 12129,
+      "sha256": "e52ee3b6150c429182cfa412fac13304ff31b264c407536334210719535e8cc9"
+    },
+    "aura/experiments/rtx1-sage-001/build_sage.sh": {
+      "bytes": 576,
+      "sha256": "bb45d5f0fe23183c21520980d7523d89b81f04d216c30ff8a5ec9a8c7707818a"
+    },
+    "aura/experiments/rtx1-sage-001/fused_audio.py": {
+      "bytes": 903,
+      "sha256": "acc2250cf46250435438b75841a0d123f5935ec1ca480da9285275a5ba7ad8e4"
+    },
+    "aura/experiments/rtx1-sage-001/monitor_native.py": {
+      "bytes": 616,
+      "sha256": "2131d0f5d44ac610d5013e303756fb74353e051acd89d6cdac882b1e3c403a99"
+    },
+    "aura/experiments/rtx1-sage-001/monitor_service.py": {
+      "bytes": 608,
+      "sha256": "4e026f21eb7017f493e0050c0ca08c507e852c52af4e3ce003aaa37c66c5cd64"
+    },
+    "aura/experiments/rtx1-sage-001/paced_check.py": {
+      "bytes": 4451,
+      "sha256": "54cf42103d33f506a279e6f77114414080396288c66bce621bb54ae7788d27af"
+    },
+    "aura/experiments/rtx1-sage-001/reference_vae2_1.py": {
+      "bytes": 23273,
+      "sha256": "0a8712ef585b92b3a46a439d71554a8af86f240ca90a36951baa5a78d301e519"
+    },
+    "aura/experiments/rtx1-sage-001/rope_variants.py": {
+      "bytes": 1132,
+      "sha256": "38cad77666446495d0f152876b58753988aef0e61642e5a49be22013e3f5afef"
+    },
+    "aura/experiments/rtx1-sage-001/run_native.sh": {
+      "bytes": 565,
+      "sha256": "ee8d4c071a17a698ca5a0549dc553afcd2a5e37ff1be626d04bd618d43fa2b1f"
+    },
+    "aura/experiments/rtx1-sage-001/run_sage.sh": {
+      "bytes": 563,
+      "sha256": "4f0a24454f7b31d236936b0d6c4fa8c0ce56abebfdade44df9a63fb2a5d6ec7d"
+    },
+    "aura/experiments/rtx1-sage-001/run_sage_server.sh": {
+      "bytes": 588,
+      "sha256": "8fe4af09409d40e8870bf9cfacf51acca9a6dd7beb6d90c401e3fd2b620eeea3"
+    },
+    "aura/experiments/rtx1-sage-001/sage_backend.py": {
+      "bytes": 1585,
+      "sha256": "7faedc4db3a7772e4a6ab12d35a7fcd166e9d7aed6181f76d7ab5d6673a8a07f"
+    },
+    "aura/experiments/rtx1-sage-001/serve_fast.py": {
+      "bytes": 2760,
+      "sha256": "96d1d5beb0c8ad5165fc0b95e4df61f9b03dd9b1f8d2b70e689b5aa6aadef91e"
+    },
+    "aura/experiments/rtx1-sage-001/serve_sage.py": {
+      "bytes": 1449,
+      "sha256": "3d9fad9e0f08530a34962961d65ae694ad6d6107a594aff0cbec1c1786b6a373"
+    },
+    "aura/experiments/rtx1-sage-001/stable_vae_cache.py": {
+      "bytes": 1139,
+      "sha256": "c104ae15db32b2867bab372262832e20c5c6fa39b13163811a06c84f1c6db48a"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_conditioning_cache.py": {
+      "bytes": 1675,
+      "sha256": "ba44529e3aa885db1a2cdf8e71bc001b62a7eeaf70c5332544f4a709cb7b556f"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_fast_warmup.py": {
+      "bytes": 1723,
+      "sha256": "65cf7025697f6e2670d7af95fde347eeaf600f6069c7a99ca30cc1666adae408"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_gpu_pixels.py": {
+      "bytes": 794,
+      "sha256": "efebdf8c6cc33dcc25af2f1bb57fdbef4ede2d3e58d84cf9692e4f64183ebae6"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_rope_precision.py": {
+      "bytes": 1365,
+      "sha256": "a69b45a68884f398636af31d24139fbdf79cf50069c8d6188c236091992f8f72"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_sage_dispatch.py": {
+      "bytes": 1153,
+      "sha256": "200511216b8119d3d88ff86d39d324b616ffa2d479c645e12f9176619d980838"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_sage_profiles.py": {
+      "bytes": 1970,
+      "sha256": "12e48825a53edc2f058a050b0448e3fa389142abc61c54cc72362d27c0184685"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_vae_compile_guard.py": {
+      "bytes": 2857,
+      "sha256": "9588eab1c8a4eb94739c35f8dad222e5c705f4accb0124920fc166e1e694698a"
+    },
+    "aura/experiments/rtx1-sage-001/tests/test_web_stream.py": {
+      "bytes": 6802,
+      "sha256": "904b0ebafe495db4958c00207e2733d9bc0ffbd6768c5db5533411d9345a5b63"
+    },
+    "aura/experiments/rtx1-sage-001/web/README.md": {
+      "bytes": 6238,
+      "sha256": "a614ea9e69c50e80a460bd17b1c74d8ba0f4790e55a0b3df9dcf0b272bb0e44c"
+    },
+    "aura/experiments/rtx1-sage-001/web/__init__.py": {
+      "bytes": 47,
+      "sha256": "f322306653e3ad80a9bbc940fe424175bb70432f2ba5da16aaa4e1860ffac94b"
+    },
+    "aura/experiments/rtx1-sage-001/web/media.py": {
+      "bytes": 5145,
+      "sha256": "88002c90309d20707dcecf1d709c663786f24601bdc9592de35c13f37e2c467e"
+    },
+    "aura/experiments/rtx1-sage-001/web/server.py": {
+      "bytes": 17329,
+      "sha256": "632ad739015c547bbc789a1702464e6bf6196178b0ab2e37a0a5ac02a6ec78a6"
+    },
+    "aura/experiments/rtx1-sage-001/web/static/app.js": {
+      "bytes": 25515,
+      "sha256": "7fc3644a177048e2669e5e27f55c60a2bf48877e61d994ac15acefc4e5f73b47"
+    },
+    "aura/experiments/rtx1-sage-001/web/static/index.html": {
+      "bytes": 8050,
+      "sha256": "345447c3067c09e18a0fc19c5510968ed89b9c3c1ea188a74b84fcefeccc9ee9"
+    },
+    "aura/experiments/rtx1-sage-001/web/static/mic-worklet.js": {
+      "bytes": 1160,
+      "sha256": "82e5548e9e04763313a0c98449f090e252e68237bc482fd012409583fb386154"
+    },
+    "aura/experiments/rtx1-sage-001/web/static/style.css": {
+      "bytes": 13756,
+      "sha256": "d489040ef4eb57a407df9a2f502cf355d66a8c187f9aac2cf4eff790129cfa1b"
+    },
+    "aura/experiments/rtx1-sage5b-001/archive.py": {
+      "bytes": 3229,
+      "sha256": "33b9dc0f1c8beddb9796ec85d3b40ae264a8205806e9e49880043016664f8b04"
+    },
+    "aura/experiments/rtx1-sage5b-001/backend.py": {
+      "bytes": 4620,
+      "sha256": "7ea7593594f025e7f2bb47d9a28b611825db47ecd32e72332e96f93d7f60370c"
+    },
+    "aura/experiments/rtx1-sage5b-001/checkpoint_provenance.py": {
+      "bytes": 2868,
+      "sha256": "7a0b49d7209e865540117dcbbe2f913b81e6a5bb481f8a053895d30b0737989e"
+    },
+    "aura/experiments/rtx1-sage5b-001/config.json": {
+      "bytes": 1650,
+      "sha256": "4a831feb61eded1f4e45b3a26033e0d82cb15d4bc68c268d126975900b680d8f"
+    },
+    "aura/experiments/rtx1-sage5b-001/experiment.py": {
+      "bytes": 13400,
+      "sha256": "7a1b7a94e02cc6d3413844b82b32854e0e53d95b4f4d677150a59cc3d49f6af2"
+    },
+    "aura/experiments/rtx1-sage5b-001/judge.py": {
+      "bytes": 1174,
+      "sha256": "41d099c0906b2ecd18f8b5dbc2af581e3a2c477ba948459d00abb95a1eaedece"
+    },
+    "aura/experiments/rtx1-sage5b-001/run.sh": {
+      "bytes": 714,
+      "sha256": "627915ca80e39d1d6ba3eabc467d65af135b54402d96a9efb4a88205bebb2b02"
+    },
+    "aura/experiments/rtx1-sage5b-001/sage_provenance.py": {
+      "bytes": 895,
+      "sha256": "d16a61d6e77fffb13def2c7594df5780b3eb42a27771bb7b315a5b00d3284942"
+    },
+    "aura/experiments/rtx1-sage5b-001/summarize.py": {
+      "bytes": 3390,
+      "sha256": "b3886efb36b9e35500d8fde48336ded52ff58991263929d0b81503740723dd06"
+    },
+    "aura/experiments/rtx1-sage5b-001/test_backend.py": {
+      "bytes": 1477,
+      "sha256": "d13e352c41a0a39f0b9ade06965696564102685b5a2d4f86f8f6ee54d892352b"
+    },
+    "aura/experiments/rtx1-stableavatar-001/archive.py": {
+      "bytes": 2482,
+      "sha256": "fbf57d9d0a04c1a4f25dac4c7371277f46079ccf3a32c276c08db0e9804c2e02"
+    },
+    "aura/experiments/rtx1-stableavatar-001/experiment.py": {
+      "bytes": 10966,
+      "sha256": "99d4711de00fb50fcf5afd99b3c69cb6cb1ab70d8e3a1ac90f01b33be37bb2c3"
+    },
+    "aura/experiments/rtx1-stableavatar-001/finish_long.sh": {
+      "bytes": 423,
+      "sha256": "be35c53e7338ffd86cc9fbdc3042320be807184b01ab5eaa986df4da40bbbd2f"
+    },
+    "aura/experiments/rtx1-stableavatar-001/followup.sh": {
+      "bytes": 975,
+      "sha256": "fcd38fa2901f6dcb50bfc61c80cb01557734735fd6970027dbe9377a6a550448"
+    },
+    "aura/experiments/rtx1-stableavatar-001/judge.py": {
+      "bytes": 5350,
+      "sha256": "7e1ff16ebb5e637e42994b52059f40b79d46cee6af785190200a462a3fb2fd22"
+    },
+    "aura/experiments/rtx1-stableavatar-001/overlap.py": {
+      "bytes": 7160,
+      "sha256": "46e657580c92ef985ed074b982e1929ba15348c214c17108e1eb23477cac0b35"
+    },
+    "aura/experiments/rtx1-stableavatar-001/run.sh": {
+      "bytes": 450,
+      "sha256": "827bd8c4498491dd374806dd65c49c9419bfb9bc9aa21a1271ffda758f1556a8"
+    },
+    "aura/experiments/rtx1-stableavatar-001/summarize.py": {
+      "bytes": 3460,
+      "sha256": "7a715b1a83bbf2d32a4836e8833d562ff436a8d0350fca597f4f23d0e9bf4762"
+    },
+    "aura/experiments/rtx1-stableavatar-001/test_overlap.py": {
+      "bytes": 1924,
+      "sha256": "f7480044fed8e7826d862668e95feff2d46e908bead876d3ce7a778b5e4e5590"
+    },
+    "aura/experiments/rtx1-synccache-001/archive.py": {
+      "bytes": 2803,
+      "sha256": "e80399e6791da2709972cb43de0f30bf429e5db8e2f23663089044813a61017b"
+    },
+    "aura/experiments/rtx1-synccache-001/config.json": {
+      "bytes": 1682,
+      "sha256": "f628130a42c057207452e1e14db7d5d9e7b980f83ca0ead21142cca1122d926a"
+    },
+    "aura/experiments/rtx1-synccache-001/experiment.py": {
+      "bytes": 12706,
+      "sha256": "ed00327f9096bdcf1f5f3c22773bde667d7f0784f2e8fc4f79eedc98c9e843d6"
+    },
+    "aura/experiments/rtx1-synccache-001/judge.py": {
+      "bytes": 1177,
+      "sha256": "79d8acd1f85452fe68041b368aee90e59fb5acc2c9eec285577579b6895679fc"
+    },
+    "aura/experiments/rtx1-synccache-001/judge_after.sh": {
+      "bytes": 361,
+      "sha256": "9598b9ae39bf0fee3ed62eb0267c7d0dcf32ab95552ab127a6ff2a249e4142a4"
+    },
+    "aura/experiments/rtx1-synccache-001/policy.py": {
+      "bytes": 8241,
+      "sha256": "c013ada27eb45b51c54802c0e6cd96f77badd7d1da60b7f22da3a21fa47c0c48"
+    },
+    "aura/experiments/rtx1-synccache-001/prepare_rois.py": {
+      "bytes": 1459,
+      "sha256": "c172c9cab383f015a047e7a692d7f8dff399ca8cefadcb9af6745610f2b93821"
+    },
+    "aura/experiments/rtx1-synccache-001/rois.json": {
+      "bytes": 1839,
+      "sha256": "969aab067c05efdec80baa25c25932af875d59f780fcc57bb1b3316dd0c14aea"
+    },
+    "aura/experiments/rtx1-synccache-001/run.sh": {
+      "bytes": 447,
+      "sha256": "fe0194eee2d3f69a9de297a4ecbe994072d4262c36bf430bf46fc06f31b85f3a"
+    },
+    "aura/experiments/rtx1-synccache-001/summarize.py": {
+      "bytes": 3337,
+      "sha256": "29e2d254ee7349e13cf56c2629415b4668ff7ea784fbb68a938fe9c3329d73ca"
+    },
+    "aura/experiments/rtx1-synccache-001/test_policy.py": {
+      "bytes": 3622,
+      "sha256": "c897823c31c4aba0d96a6556d2267622307aa37d2b7e9ea318304d9ed755f00d"
+    },
+    "aura/experiments/rtx1-synccache5b-001/archive.py": {
+      "bytes": 2943,
+      "sha256": "221a299b14a886b70e57b85fac4094534d559e66f53487d0f60201ed3501bf86"
+    },
+    "aura/experiments/rtx1-synccache5b-001/check_text_transfer.py": {
+      "bytes": 1494,
+      "sha256": "9fe4d0f43d4a31e57f6c9473a2b5b2a140bb13efaafa9185e5df19dd2d21e02d"
+    },
+    "aura/experiments/rtx1-synccache5b-001/checkpoint_provenance.py": {
+      "bytes": 2868,
+      "sha256": "7a0b49d7209e865540117dcbbe2f913b81e6a5bb481f8a053895d30b0737989e"
+    },
+    "aura/experiments/rtx1-synccache5b-001/config.json": {
+      "bytes": 2596,
+      "sha256": "9d9d5162654c6883b524f25d54137a2ea69c85b873c47f6fd33432c9ef161d41"
+    },
+    "aura/experiments/rtx1-synccache5b-001/experiment.py": {
+      "bytes": 14287,
+      "sha256": "68a34da31e712af8feb7d32a2c84996825a9052947b48b51dabce91370ab56f0"
+    },
+    "aura/experiments/rtx1-synccache5b-001/judge.py": {
+      "bytes": 1181,
+      "sha256": "c2994f9559a5223393fb34e2c53b4cc4c2495029ccd28cc6489a6c3d80cc851e"
+    },
+    "aura/experiments/rtx1-synccache5b-001/policy.py": {
+      "bytes": 8241,
+      "sha256": "c013ada27eb45b51c54802c0e6cd96f77badd7d1da60b7f22da3a21fa47c0c48"
+    },
+    "aura/experiments/rtx1-synccache5b-001/prepare_rois.py": {
+      "bytes": 1457,
+      "sha256": "22e61bb785b2ed57f2a1d6b07955ebdddd7d6e998749bb044f8ed5b1bf5d431c"
+    },
+    "aura/experiments/rtx1-synccache5b-001/rois.json": {
+      "bytes": 1833,
+      "sha256": "644b378727ae1f88822d52d8dac63cec57c12940168f0799a1c827ae873ac30b"
+    },
+    "aura/experiments/rtx1-synccache5b-001/run.sh": {
+      "bytes": 449,
+      "sha256": "e697c1a10d6446a39513887432d2e365a4dc78b5798b60af824b25a3bcab51e3"
+    },
+    "aura/experiments/rtx1-synccache5b-001/summarize.py": {
+      "bytes": 3416,
+      "sha256": "bbb0b422da93fe07fcee2ee531726acd627b50f1fcd3a12366fd9778c3456699"
+    },
+    "aura/experiments/rtx1-synccache5b-001/test_policy.py": {
+      "bytes": 3622,
+      "sha256": "c897823c31c4aba0d96a6556d2267622307aa37d2b7e9ea318304d9ed755f00d"
+    },
+    "aura/experiments/rtx1-taehv-001/RESULTS.md": {
+      "bytes": 2827,
+      "sha256": "2d91f084d8a43201e929d4ddd0d24b57e336f328958a4163d3fa76bedda8a4a0"
+    },
+    "aura/experiments/rtx1-taehv-001/TAEHV-LICENSE.txt": {
+      "bytes": 1073,
+      "sha256": "532f9e394518ffddecd294a517d5b41d79d3d3866c3fb95a6cb0e8bcc02370bf"
+    },
+    "aura/experiments/rtx1-taehv-001/judge.py": {
+      "bytes": 10659,
+      "sha256": "63539dd22c628248bd335e0cc751c39cd8f7af21f62eafac7059a9a7b69b52c5"
+    },
+    "aura/experiments/rtx1-taehv-001/judge_lighttae.py": {
+      "bytes": 10660,
+      "sha256": "cc498e2e513bb085324a96dfdc16c764e47d4239fface8c50d88b3e0ba6cab71"
+    },
+    "aura/experiments/rtx1-taehv-001/microbench.py": {
+      "bytes": 1392,
+      "sha256": "f8c68cc6fc1305d6b5aa7a437c6d253cb5fa715e0d2b13ad60f0c55d7370d1ca"
+    },
+    "aura/experiments/rtx1-taehv-001/probe_lighttae.py": {
+      "bytes": 825,
+      "sha256": "0d81a56591fde5b3fbdfda239094c021b1b02ed99b28ce0242a778713ba515dc"
+    },
+    "aura/experiments/rtx1-taehv-001/probe_scaling.py": {
+      "bytes": 1989,
+      "sha256": "3216edcd50e5a10754155656b92ed66944a7b33278e868190bbc132030e27158"
+    },
+    "aura/experiments/rtx1-taehv-001/render_quality_lighttae.py": {
+      "bytes": 8150,
+      "sha256": "cab1db1c6e7d864544e0668e0ad18d21b68afb45cf18ebc27a2acf4e4d509162"
+    },
+    "aura/experiments/rtx1-taehv-001/render_speed.py": {
+      "bytes": 8785,
+      "sha256": "7617860bf57fa2bf41fe057e3e03f4823d8b474064585f5606b8f06f382002e1"
+    },
+    "aura/experiments/rtx1-taehv-001/run.sh": {
+      "bytes": 750,
+      "sha256": "67a28064a79714d389a4ba5aef96967ac964894a7d8d91e662ddecafa23ee101"
+    },
+    "aura/experiments/rtx1-taehv-001/taehv_decoder.py": {
+      "bytes": 1999,
+      "sha256": "c3817869470f5d779e0b66cf80115443deedb3ee584db494fb828188063af802"
+    },
+    "aura/research_kernels/taehv-011dfc2/LICENSE": {
+      "bytes": 1073,
+      "sha256": "532f9e394518ffddecd294a517d5b41d79d3d3866c3fb95a6cb0e8bcc02370bf"
+    },
+    "aura/research_kernels/taehv-011dfc2/taehv.py": {
+      "bytes": 26475,
+      "sha256": "99545f093b36c16297ad182ce18a5dce2ebc98bb611f5e8dfa2dce431ba39ce2"
+    },
+    "aura/experiments/rtx1-5b-optimized-001/README.md": {
+      "bytes": 1754,
+      "sha256": "2113799f581e93a0553724b3a2619591bd6c9fdf691ec63175651917328aaec6"
     }
   }
 }

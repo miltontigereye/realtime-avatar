@@ -1,0 +1,66 @@
+{
+  "model": "aura-5b",
+  "resolution": [
+    1280,
+    704
+  ],
+  "timesteps": [
+    1000,
+    745,
+    498,
+    255
+  ],
+  "seconds": 16,
+  "variants": {
+    "native": "native",
+    "sage_fp16": "fp16",
+    "sage_fp8": "fp8"
+  },
+  "cases": [
+    [
+      "existing",
+      "portrait.jpg",
+      "speech-24k.wav",
+      42
+    ],
+    [
+      "fashion",
+      "fashion_blogger-face.jpg",
+      "fashion_blogger-24k.wav",
+      7
+    ],
+    [
+      "grandmother",
+      "kitchen_grandmother-face.jpg",
+      "kitchen_grandmother-24k.wav",
+      123
+    ],
+    [
+      "producer",
+      "music_producer-face.jpg",
+      "music_producer-24k.wav",
+      2026
+    ]
+  ],
+  "scope": "Paired 5B native-resolution visual self-attention replacement only; no skipped layers/steps or residual reuse. Text/audio attention and all audio injections remain native.",
+  "gates": {
+    "raw_psnr_db_min": 35,
+    "mouth_psnr_db_min": 35,
+    "identity_delta_min": -0.02,
+    "sync_confidence_delta_min": -0.25,
+    "sync_distance_delta_max": 0.25,
+    "temporal_ratio_max": 1.1
+  },
+  "long_test": "Run a separate sixty-second development stress screen only if the candidate passes all short automated checks and improves throughput; no automatic deployment.",
+  "playback_fps": 25,
+  "output_frames_per_chunk": 16,
+  "chunks": 25,
+  "warmup_chunks": 7,
+  "decoder": "research_kernels/lightx2v-autoencoders-wan22/lighttaew2_2_v2.safetensors",
+  "attention": "SDPA",
+  "transformer_dtype": "BF16 except FP32 time/audio",
+  "decoder_dtype": "FP16",
+  "compile_mode": "max-autotune-no-cudagraphs",
+  "additional_audio_lookahead_seconds": 0,
+  "verification_chunks": 6
+}
