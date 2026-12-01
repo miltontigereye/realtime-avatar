@@ -1,6 +1,7 @@
 """Checks for bounded audio, session ownership, and genuinely incremental MP4 output."""
 
 import asyncio
+import io
 import json
 import subprocess
 import tempfile
@@ -14,6 +15,7 @@ from pathlib import Path
 import aiohttp
 import numpy as np
 import torch
+from PIL import Image
 from aiohttp.test_utils import TestClient, TestServer
 
 from web.media import LiveMuxer
@@ -107,24 +109,27 @@ class SessionRoutesTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.client.close()
 
-    async def post_session(self, model="aura-1.3b", image=None):
+    async def post_session(self, model="avatar-fast", image=None):
         form = aiohttp.FormData()
         form.add_field("model", model)
         # Force multipart, matching the browser's FormData even without an image.
         form.add_field("compile", "false", content_type="text/plain")
-        if image is not None:
-            form.add_field("image", image, filename="portrait.png", content_type="image/png")
+        if image is None:
+            portrait = io.BytesIO()
+            Image.new("RGB", (32, 32)).save(portrait, format="PNG")
+            image = portrait.getvalue()
+        form.add_field("image", image, filename="portrait.png", content_type="image/png")
         return await self.client.post("/api/sessions", data=form)
 
     async def test_gpu_reservation_and_cancellation_before_websocket(self):
         response = await self.post_session()
         self.assertEqual(response.status, 200)
         session = await response.json()
-        response = await self.post_session("aura-5b")
+        response = await self.post_session("avatar-quality")
         self.assertEqual(response.status, 409)
         self.assertEqual((await self.client.post("/api/unload")).status, 409)
         self.assertEqual((await self.client.delete(f"/api/sessions/{session['id']}")).status, 200)
-        self.assertEqual((await self.post_session("aura-5b")).status, 200)
+        self.assertEqual((await self.post_session("avatar-quality")).status, 200)
 
     async def test_invalid_portrait_and_model_do_not_reserve_gpu(self):
         self.assertEqual((await self.post_session(image=b"not an image")).status, 400)

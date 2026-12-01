@@ -6,8 +6,13 @@ Run from the repository checkout:
 ./run_web_demo.sh
 ```
 
-Open **http://localhost:7860** in Chrome or Edge. Select a target portrait and
-either **Aura 1.3B** or **Aura 5B**, then choose **Start microphone** and grant
+Open **http://localhost:7860/demo** in Chrome or Edge. The home page at
+**http://localhost:7860/** contains the complete shared research API guide.
+This launcher and the repository-root `./run_api.sh` start the same service.
+The demo calls `/api/v1`; Aura 1.3B and 5B are registered research models.
+
+Select a target portrait and
+either **Fast** or **Quality**, then choose **Start microphone** and grant
 microphone access. Or select **Upload audio**, choose a file and click **Stream audio file**.
 The generated avatar plays with synchronized sound. Capture starts after the model and portrait are ready.
 **Try sample audio** uses the included four-second speech sample without
@@ -26,7 +31,7 @@ the default loopback binding and forward the port:
 ssh -L 7860:127.0.0.1:7860 user@gpu-machine
 ```
 
-Then open `http://localhost:7860` on the computer with your microphone. Choose a
+Then open `http://localhost:7860/demo` on the computer with your microphone. Choose a
 different port with `./run_web_demo.sh --port 7861` if needed.
 
 For RunPod's HTTPS proxy, expose HTTP port 8000 and explicitly allow the public
@@ -73,7 +78,8 @@ allocations. It uses nearly all the 5090's memory during decoding. The 1.3B
 compilation checkbox is optional and adds a potentially long first-use warm-up;
 the default browser tests do not enable it.
 
-Generated sessions are stored in `demo/web_sessions/<session-id>/`, including
+Generated sessions are stored in the parent RealTime-Avatar checkout under
+`runs/avatar-api/<session-id>/`, including
 the target portrait, MP4, and FFmpeg error log. This directory is ignored by
 Git. Download links are available while the server retains the session; the
 files remain on disk after restarting. No portraits or microphone audio are
@@ -81,9 +87,11 @@ sent to an external service. Missing model weights download from Hugging Face.
 
 ## Code and validation
 
-- `web/server.py`: local HTTP/WebSocket server, GPU ownership, and bounded PCM queue.
+- Parent `avatar_api/server.py`: shared HTTP/WebSocket server, GPU ownership, and bounded PCM queue.
+- `web/server.py`: compatibility launcher for the shared service.
+- `web/backend.py`: Aura model loading and persistent streaming adapter.
 - `web/media.py`: continuous video/audio encoding and stream delivery.
-- `web/static/`: browser interface, microphone AudioWorklet, and streamed playback.
+- Parent `avatar_api/static/demo/`: shared browser interface, microphone AudioWorklet, and streamed playback.
 - `aura/streaming_audio.py`: live Mimi and windowed wav2vec2 conditioning.
 - `Aura.start_stream()` / `AuraVideoSession.render()`: persistent video state,
   also used by the original file-generation API.

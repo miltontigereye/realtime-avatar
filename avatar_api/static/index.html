@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RealTime-Avatar · Research API guide</title>
+<style>
+:root{color-scheme:dark;font:16px/1.65 system-ui,sans-serif;background:#101419;color:#e8eef4}*{box-sizing:border-box}body{margin:0}header,main{max-width:1120px;margin:auto;padding:28px 24px}header{display:flex;justify-content:space-between;border-bottom:1px solid #33404a;gap:20px}a{color:#70ebcd}nav{display:flex;gap:20px;flex-wrap:wrap}h1{font-size:clamp(30px,5vw,48px);line-height:1.15;letter-spacing:-1.3px}h2{margin-top:48px;color:#70ebcd}h3{margin-top:28px}p{max-width:85ch}.lead{color:#afbecb;font-size:19px}.button{display:inline-block;background:#70ebcd;color:#10241d;border-radius:8px;padding:12px 20px;text-decoration:none;font-weight:650}pre{padding:20px;background:#19222b;border:1px solid #33404a;border-radius:9px;overflow:auto;font-size:14px;line-height:1.55}code{color:#b7eddc}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #33404a}.table-wrap{overflow:auto}.note{border-left:3px solid #70ebcd;padding:8px 20px;background:#19222b}footer{margin:40px 0;color:#afbecb}section{scroll-margin-top:20px}
+</style></head><body>
+<header><strong>RealTime-Avatar / Research API</strong><nav><a href="#quickstart">Quick start</a><a href="#endpoints">Endpoints</a><a href="#protocol">Streaming protocol</a><a href="/demo">Avatar demo ↗</a></nav></header>
+<main><h1>One API for avatar research.</h1><p class="lead">Discover models, create a portrait session, stream speech, and receive video with synchronized audio. Choose Fast or Quality. Model implementations can change behind these stable public profiles.</p><a class="button" href="/demo">Open Avatar demo</a>
+<p>The demo uses the same <code>/api/v1</code> endpoints documented here. Additional research backends can join the model registry without changing the session workflow.</p>
+<section id="quickstart"><h2>1. Start the service</h2><pre><code>cd RealTime-Avatar
+./run_api.sh --host 127.0.0.1 --port 7860
+# Home: http://127.0.0.1:7860/
+# Demo: http://127.0.0.1:7860/demo</code></pre>
+<p>Run the launcher from the repository checkout with the installed inference environment. Set <code>AVATAR_API_PYTHON</code> to select another Python environment. See the repository setup instructions for dependency installation. Inference requires a CUDA GPU, model weights, and FFmpeg. Missing weights may download from the configured model repository. Model loading begins when the WebSocket connects.</p>
+<p>Default base URL: <code>http://127.0.0.1:7860</code>. The service has no authentication and is intended for a trusted local machine or an SSH tunnel. Microphones require localhost or HTTPS.</p>
+<pre><code>ssh -L 7860:127.0.0.1:7860 user@gpu-machine
+# For an HTTPS reverse proxy, explicitly allow its exact browser origin:
+AVATAR_PUBLIC_ORIGIN=https://avatar.example.com ./run_api.sh --host 0.0.0.0</code></pre>
+<p>WebSockets accept the server origin and the configured public origin; arbitrary browser origins are rejected. This origin check is not authentication. Use <code>wss://</code> when the page uses HTTPS.</p></section>
+<section id="models"><h2>2. Discover models</h2><pre><code>curl http://127.0.0.1:7860/api/v1/models
+curl http://127.0.0.1:7860/api/v1/config</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Model ID</th><th>Playback FPS</th><th>Audio per block</th><th>Compilation</th></tr></thead><tbody><tr><td><code>avatar-fast</code></td><td>16</td><td>1 second</td><td>Optional</td></tr><tr><td><code>avatar-quality</code></td><td>25</td><td>0.64 seconds</td><td>Unavailable</td></tr></tbody></table></div>
+<p>Profile IDs select service configurations rather than techniques. Read capabilities from discovery; these can change when a backend is replaced.</p>
+<p><code>models</code> returns <code>{"models": [{"id", "name", "fps", "chunk_seconds", "compile", "sample_rate"}]}</code>. <code>config</code> returns <code>gpu</code>, <code>busy</code>, <code>loaded_model</code>, and <code>sample_rate</code>. Discovery does not load model weights. Playback rates describe the video timeline; generation speed depends on hardware and is reported in each chunk event.</p></section>
+<section id="endpoints"><h2>3. HTTP endpoints</h2><div class="table-wrap"><table><thead><tr><th>Method &amp; path</th><th>Contract</th></tr></thead><tbody>
+<tr><td><code>GET /api/v1/models</code></td><td>Registered models and capabilities.</td></tr><tr><td><code>GET /api/v1/config</code></td><td>GPU availability, reservation and cached model.</td></tr>
+<tr><td><code>POST /api/v1/sessions</code></td><td>Multipart form; reserves the GPU. Returns <code>200 {"id":"…","websocket":"/api/v1/sessions/…/stream"}</code>.</td></tr>
+<tr><td><code>GET /api/v1/sessions/{id}</code></td><td>JSON: <code>id</code>, <code>model</code>, <code>connected</code>, <code>complete</code>, <code>cancelled</code>, <code>active</code>, <code>received_seconds</code>, <code>generated_seconds</code>, <code>download</code> (null until complete).</td></tr>
+<tr><td><code>GET /api/v1/sessions/{id}/stream</code></td><td>WebSocket upgrade. One connection per session; connects only while that session owns the GPU.</td></tr>
+<tr><td><code>GET /api/v1/sessions/{id}/video</code></td><td>Completed H.264/AAC MP4 attachment. Returns 404 until completion.</td></tr>
+<tr><td><code>DELETE /api/v1/sessions/{id}</code></td><td>Cancel queued input, return <code>{"ok":true}</code>. Active GPU work finishes before its reservation is released. Does not delete saved files.</td></tr>
+<tr><td><code>POST /api/v1/unload</code></td><td>Unload cached weights when idle; returns <code>{"ok":true}</code>. Busy streams return 409.</td></tr></tbody></table></div>
+<h3>Create a session</h3><pre><code>curl -X POST http://127.0.0.1:7860/api/v1/sessions \
+  -F model=avatar-fast \
+  -F compile=false \
+  -F image=@portrait.jpg</code></pre>
+<p><code>model</code> defaults to <code>avatar-fast</code>. <code>compile</code> accepts exactly <code>true</code> or <code>false</code> and defaults to false. Compilation support is advertised per model by discovery and may add a long first-use warm-up. <code>image</code> is a JPEG, PNG or WebP portrait, at most 10 MiB and 24 megapixels. Omit it to use the included sample portrait. Audio is sent over the WebSocket, not in this form. Connect within 60 seconds; abandoned reservations are checked every 10 seconds and released.</p>
+<p>One worker owns one GPU stream at a time across all registered models. Switching models unloads the previous one. Sessions and download lookup live in memory; restarting the service clears them. Files remain under <code>runs/avatar-api/{session-id}/</code>. There is no automatic file retention cleanup.</p></section>
+<section id="protocol"><h2>4. WebSocket protocol</h2><p>Connect to the returned relative <code>websocket</code> URL using the same host and the <code>ws</code>/<code>wss</code> scheme. Text messages are JSON. Wait for <code>ready</code> before sending audio. Incoming binary messages contain fragmented MP4; concatenate them in arrival order to save the video, or append them to a browser MediaSource SourceBuffer (H.264/AAC) for incremental playback.</p>
+<h3>Client → server</h3><div class="table-wrap"><table><thead><tr><th>Message</th><th>Meaning</th></tr></thead><tbody><tr><td>Binary PCM</td><td>Mono 24,000 Hz, little-endian Float32, finite values in [-1, 1]. Each packet must be nonempty, divisible by 4 bytes, and no larger than 65,536 bytes (16,384 samples). WAV headers and compressed audio are not accepted. Decode, mix to mono, and resample first.</td></tr><tr><td><code>{"type":"finish"}</code></td><td>Stop input, render remaining queued samples, zero-pad the last partial block, then send completion and close.</td></tr><tr><td><code>{"type":"cancel"}</code></td><td>Discard pending samples, finish the current GPU operation, and close without a completed download.</td></tr></tbody></table></div>
+<h3>Server → client</h3><div class="table-wrap"><table><thead><tr><th>Type</th><th>Fields / payload</th></tr></thead><tbody><tr><td><code>status</code></td><td><code>state</code> (loading/preparing), <code>message</code>.</td></tr><tr><td><code>ready</code></td><td><code>fps</code>, <code>width</code>, <code>height</code>, <code>chunk_seconds</code>, <code>sample_rate</code>. Start capture here.</td></tr><tr><td><code>buffer</code></td><td><code>received_seconds</code>, <code>generated_seconds</code>, acknowledging accepted PCM.</td></tr><tr><td><code>chunk</code></td><td><code>chunk</code> index, <code>generation_fps</code>, <code>render_seconds</code>, <code>generated_seconds</code>, <code>received_seconds</code>.</td></tr><tr><td>Binary</td><td>Continuous H.264/AAC fragmented MP4 initialization and media bytes, including synchronized speech.</td></tr><tr><td><code>done</code></td><td><code>download</code> relative URL or null if no audio was generated; <code>generated_seconds</code>. Consume the remaining messages until socket closure.</td></tr><tr><td><code>error</code></td><td><code>message</code>; stop input and close the session. No completed result is guaranteed.</td></tr></tbody></table></div>
+<h3>Backpressure and timing</h3><p class="note">The input queue holds at most six seconds. Pause sending when (sent samples ÷ 24,000 − generated_seconds) reaches about four seconds; resume near one second. Keep reading server messages while paused. Exceeding the limit ends the connection. For microphone input, speech during a capture pause is not recorded. For file input, pause the source position to preserve all samples.</p>
+<p>Disconnecting cancels input. Cancellation cannot interrupt an in-flight CUDA operation; wait for the reservation to clear before creating another session. The output queue is bounded. The first causal VAE block has fewer decoded frames; the encoder repeats its first frame to align clocks. Final padding means generated duration can exceed input duration. The current Quality profile uses bounded left-context audio conditioning, which can differ from whole-file conditioning. Sustained realtime generation and long-duration quality are not guaranteed.</p></section>
+<section id="example"><h2>5. Complete Python streaming client</h2><p>Save as <code>stream_avatar.py</code>, put <code>portrait.jpg</code> and a mono 24 kHz PCM16 <code>speech.wav</code> beside it, then run <code>python stream_avatar.py</code>. This example concurrently sends bounded audio and saves incremental MP4 output. In production, also delete the reservation if the WebSocket handshake fails.</p><pre><code># pip install aiohttp numpy
+# speech.wav must be mono, 24 kHz, signed 16-bit PCM WAV.
+import asyncio
+import json
+import wave
+from pathlib import Path
+import aiohttp
+import numpy as np
+
+BASE = &quot;http://127.0.0.1:7860&quot;
+
+async def main():
+    with wave.open(&quot;speech.wav&quot;, &quot;rb&quot;) as audio:
+        assert (audio.getnchannels(), audio.getframerate(), audio.getsampwidth()) == (1, 24000, 2)
+        pcm = np.frombuffer(audio.readframes(audio.getnframes()), dtype=&quot;&lt;i2&quot;).astype(&quot;&lt;f4&quot;) / 32768
+    async with aiohttp.ClientSession() as client:
+        form = aiohttp.FormData()
+        form.add_field(&quot;model&quot;, &quot;avatar-fast&quot;)
+        form.add_field(&quot;image&quot;, Path(&quot;portrait.jpg&quot;).read_bytes(),
+                       filename=&quot;portrait.jpg&quot;, content_type=&quot;image/jpeg&quot;)
+        async with client.post(BASE + &quot;/api/v1/sessions&quot;, data=form) as response:
+            response.raise_for_status()
+            session = await response.json()
+        ready = asyncio.Event()
+        generated = 0.0
+        sent = 0
+        async with client.ws_connect(BASE + session[&quot;websocket&quot;], max_msg_size=0) as ws:
+            async def send():
+                nonlocal sent
+                await ready.wait()
+                for start in range(0, len(pcm), 2048):
+                    block = pcm[start:start + 2048]
+                    while (sent + len(block)) / 24000 - generated &gt; 4 or ws.closed:
+                        if ws.closed:
+                            return
+                        await asyncio.sleep(0.05)
+                    await ws.send_bytes(block.astype(&quot;&lt;f4&quot;).tobytes())
+                    sent += len(block)
+                await ws.send_json({&quot;type&quot;: &quot;finish&quot;})
+            sending = asyncio.create_task(send())
+            download = None
+            try:
+                with open(&quot;stream.mp4&quot;, &quot;wb&quot;) as output:
+                    async for message in ws:
+                        if message.type == aiohttp.WSMsgType.BINARY:
+                            output.write(message.data)  # fMP4 fragments arrive before EOF
+                        elif message.type == aiohttp.WSMsgType.TEXT:
+                            event = json.loads(message.data)
+                            if event[&quot;type&quot;] == &quot;ready&quot;:
+                                ready.set()
+                            elif event[&quot;type&quot;] == &quot;chunk&quot;:
+                                generated = event[&quot;generated_seconds&quot;]
+                            elif event[&quot;type&quot;] == &quot;error&quot;:
+                                raise RuntimeError(event[&quot;message&quot;])
+                            elif event[&quot;type&quot;] == &quot;done&quot;:
+                                download = event[&quot;download&quot;]
+                print(&quot;Completed video:&quot;, BASE + download if download else &quot;No audio generated&quot;)
+            finally:
+                sending.cancel()
+                await asyncio.gather(sending, return_exceptions=True)
+                await client.delete(BASE + &quot;/api/v1/sessions/&quot; + session[&quot;id&quot;])
+
+asyncio.run(main())</code></pre></section>
+<section id="errors"><h2>6. Errors and compatibility</h2><div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning / recovery</th></tr></thead><tbody><tr><td>400</td><td>Unknown model, unsupported compilation, invalid portrait, or invalid multipart form. Correct the request.</td></tr><tr><td>403</td><td>WebSocket Origin is not allowed. Use the same origin or configure the exact public origin.</td></tr><tr><td>404</td><td>Unknown, expired, already connected, or unavailable session; video not completed.</td></tr><tr><td>409</td><td>GPU reserved by another session. Finish/cancel it and wait for cleanup.</td></tr><tr><td>413</td><td>Declared request body exceeds 12 MiB.</td></tr></tbody></table></div><p>HTTP errors have plain-text bodies; read them when the status is not successful. After WebSocket upgrade, model failures use an <code>error</code> event; invalid PCM, malformed commands, or queue overflow close the connection. The old <code>/api/config</code>, <code>/api/sessions</code>, session stream/video/delete, and <code>/api/unload</code> routes remain aliases. New clients should use <code>/api/v1</code>.</p>
+<p>Sample assets: <a href="/sample/portrait.jpg">portrait</a> and <a href="/sample/speech.wav">speech audio</a>. the demo is at <a href="/demo">/demo</a>.</p></section>
+<section id="extend"><h2>7. Add a research backend</h2><p>Implement <code>run(session)</code> and <code>unload()</code> using <code>avatar_api.registry.Backend</code>. Register a lazy factory in <code>BACKENDS</code>, and add <code>ModelSpec</code> entries to <code>MODELS</code>. The common server handles validation, session ownership, bounded PCM input, WebSocket delivery, downloads, and cancellation. Adapters emit the documented events and MP4 bytes through <code>session.emit()</code>, consume <code>session.audio</code>, and save <code>stream.mp4</code> in <code>session.directory</code>. Each backend must support this service's mono 24 kHz PCM contract and cancellation checks. Public model IDs and display names are separate from private backend keys and checkpoint names. Replace an implementation in the registry to keep client requests and URLs stable.</p></section>
+<footer>Research software · Local processing · Review generated output before use.</footer></main></body></html>
