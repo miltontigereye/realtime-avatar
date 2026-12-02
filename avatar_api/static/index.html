@@ -19,7 +19,7 @@ AVATAR_PUBLIC_ORIGIN=https://avatar.example.com ./run_api.sh --host 0.0.0.0</cod
 <p>WebSockets accept the server origin and the configured public origin; arbitrary browser origins are rejected. This origin check is not authentication. Use <code>wss://</code> when the page uses HTTPS.</p></section>
 <section id="models"><h2>2. Discover models</h2><pre><code>curl http://127.0.0.1:7860/api/v1/models
 curl http://127.0.0.1:7860/api/v1/config</code></pre>
-<div class="table-wrap"><table><thead><tr><th>Model ID</th><th>Playback FPS</th><th>Audio per block</th><th>Compilation</th></tr></thead><tbody><tr><td><code>avatar-fast</code></td><td>16</td><td>1 second</td><td>Optional</td></tr><tr><td><code>avatar-quality</code></td><td>25</td><td>0.64 seconds</td><td>Unavailable</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Model ID</th><th>Playback FPS</th><th>Audio per block</th><th>Compilation</th></tr></thead><tbody><tr><td><code>avatar-quality</code> (AURA-5B, 2-step student)</td><td>25</td><td>0.64 seconds</td><td>Unavailable</td></tr></tbody></table></div>
 <p>Profile IDs select service configurations rather than techniques. Read capabilities from discovery; these can change when a backend is replaced.</p>
 <p><code>models</code> returns <code>{"models": [{"id", "name", "fps", "chunk_seconds", "compile", "sample_rate"}]}</code>. <code>config</code> returns <code>gpu</code>, <code>busy</code>, <code>loaded_model</code>, and <code>sample_rate</code>. Discovery does not load model weights. Playback rates describe the video timeline; generation speed depends on hardware and is reported in each chunk event.</p></section>
 <section id="endpoints"><h2>3. HTTP endpoints</h2><div class="table-wrap"><table><thead><tr><th>Method &amp; path</th><th>Contract</th></tr></thead><tbody>
@@ -31,10 +31,10 @@ curl http://127.0.0.1:7860/api/v1/config</code></pre>
 <tr><td><code>DELETE /api/v1/sessions/{id}</code></td><td>Cancel queued input, return <code>{"ok":true}</code>. Active GPU work finishes before its reservation is released. Does not delete saved files.</td></tr>
 <tr><td><code>POST /api/v1/unload</code></td><td>Unload cached weights when idle; returns <code>{"ok":true}</code>. Busy streams return 409.</td></tr></tbody></table></div>
 <h3>Create a session</h3><pre><code>curl -X POST http://127.0.0.1:7860/api/v1/sessions \
-  -F model=avatar-fast \
+  -F model=avatar-quality \
   -F compile=false \
   -F image=@portrait.jpg</code></pre>
-<p><code>model</code> defaults to <code>avatar-fast</code>. <code>compile</code> accepts exactly <code>true</code> or <code>false</code> and defaults to false. Compilation support is advertised per model by discovery and may add a long first-use warm-up. <code>image</code> is a JPEG, PNG or WebP portrait, at most 10 MiB and 24 megapixels. Omit it to use the included sample portrait. Audio is sent over the WebSocket, not in this form. Connect within 60 seconds; abandoned reservations are checked every 10 seconds and released.</p>
+<p><code>model</code> defaults to <code>avatar-quality</code>. <code>compile</code> accepts exactly <code>true</code> or <code>false</code> and defaults to false. Compilation support is advertised per model by discovery and may add a long first-use warm-up. <code>image</code> is a JPEG, PNG or WebP portrait, at most 10 MiB and 24 megapixels. Omit it to use the included sample portrait. Audio is sent over the WebSocket, not in this form. Connect within 60 seconds; abandoned reservations are checked every 10 seconds and released.</p>
 <p>One worker owns one GPU stream at a time across all registered models. Switching models unloads the previous one. Sessions and download lookup live in memory; restarting the service clears them. Files remain under <code>runs/avatar-api/{session-id}/</code>. There is no automatic file retention cleanup.</p></section>
 <section id="protocol"><h2>4. WebSocket protocol</h2><p>Connect to the returned relative <code>websocket</code> URL using the same host and the <code>ws</code>/<code>wss</code> scheme. Text messages are JSON. Wait for <code>ready</code> before sending audio. Incoming binary messages contain fragmented MP4; concatenate them in arrival order to save the video, or append them to a browser MediaSource SourceBuffer (H.264/AAC) for incremental playback.</p>
 <h3>Client → server</h3><div class="table-wrap"><table><thead><tr><th>Message</th><th>Meaning</th></tr></thead><tbody><tr><td>Binary PCM</td><td>Mono 24,000 Hz, little-endian Float32, finite values in [-1, 1]. Each packet must be nonempty, divisible by 4 bytes, and no larger than 65,536 bytes (16,384 samples). WAV headers and compressed audio are not accepted. Decode, mix to mono, and resample first.</td></tr><tr><td><code>{"type":"finish"}</code></td><td>Stop input, render remaining queued samples, zero-pad the last partial block, then send completion and close.</td></tr><tr><td><code>{"type":"cancel"}</code></td><td>Discard pending samples, finish the current GPU operation, and close without a completed download.</td></tr></tbody></table></div>
@@ -58,7 +58,7 @@ async def main():
         pcm = np.frombuffer(audio.readframes(audio.getnframes()), dtype=&quot;&lt;i2&quot;).astype(&quot;&lt;f4&quot;) / 32768
     async with aiohttp.ClientSession() as client:
         form = aiohttp.FormData()
-        form.add_field(&quot;model&quot;, &quot;avatar-fast&quot;)
+        form.add_field(&quot;model&quot;, &quot;avatar-quality&quot;)
         form.add_field(&quot;image&quot;, Path(&quot;portrait.jpg&quot;).read_bytes(),
                        filename=&quot;portrait.jpg&quot;, content_type=&quot;image/jpeg&quot;)
         async with client.post(BASE + &quot;/api/v1/sessions&quot;, data=form) as response:

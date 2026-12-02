@@ -373,9 +373,10 @@ float32 packets, and feed the binary stream to a `MediaSource` for live playback
 ## Part C — Generic local install
 
 This is the earlier setup: the generic `run_api.sh` server with the standard backend. It installs from
-Git without the research artifacts in Part A, and offers the **Fast** (AURA-1.3B) and **Quality**
-(AURA-5B, four steps) profiles. It does **not** include the two-step student or the speed
-optimisations, so the 5B profile is not real time. Use Part A to reproduce the deployed service.
+Git without the research artifacts in Part A. It serves the same single model entry (**AURA-5B**,
+`avatar-quality`) but runs the released **four-step** model, without the two-step student or the speed
+optimisations, so it is not real time, and the "≈33 fps generation" label in the model list refers to
+the Part A deployment. Use Part A to reproduce the deployed service.
 
 ### C1. Prepare the new computer
 
@@ -544,15 +545,14 @@ and opening the page do not load weights or start generation.
 ### C6. Download weights and create your first video
 
 1. Open the demo and keep the sample portrait, or upload your own portrait.
-2. Select **Fast** for the first test. Leave compilation disabled.
+2. **AURA-5B** is the only model. Leave compilation disabled.
 3. Click **Try sample audio**.
 4. Wait for model loading. Missing weights download automatically from the model
    host into the cache selected above. The first use can take substantially longer
    than later sessions; watch the server terminal for download progress or errors.
 5. Wait for the generated video to finish, then click **Download video**.
 
-Only the selected profile's required files download. Shared files are reused.
-The first time you select **Quality**, additional files may download. You do not
+Only the required files download, and later sessions reuse them. You do not
 need to download weights manually. If a repository returns an authorization or
 license-acceptance error, follow that repository's access instructions and
 authenticate with the model host before retrying.
@@ -611,7 +611,7 @@ bash run_api.sh --host 0.0.0.0 --port 8000
 | Backend refuses to start: checkpoint hash mismatch | The student checkpoint is damaged or the wrong file. Restore it from the bundle and run A5. |
 | `FileNotFoundError` for decoder weights or `taehv` | Files are not under `/workspace/avatar/research/aura/research_kernels/` (absolute path). See A2. |
 | Port already in use | `ss -ltnp 'sport = :8000'`. On RunPod, ports such as 8001 are used by the platform; pick a verified free port for tests. |
-| CUDA out of memory | Another process holds GPU memory, or two servers are loaded. Keep one service per GPU and leave about 10 GB of headroom. |
+| CUDA out of memory | Another process holds GPU memory, or two servers are loaded. Keep one service per GPU and leave about 10 GB of headroom. AURA-5B needs about 26 GB. |
 | Python executable not found (Part C) | Run C3, then set `AVATAR_API_PYTHON` as shown in C5. |
 | Import or dependency errors (Part C) | Re-run C3 and `pip check` with `.venv-demo/bin/python`, then repeat C4. |
 | Microphone unavailable | Use Chrome or Edge on localhost or HTTPS and allow microphone access. |

@@ -26,7 +26,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         await self.client.close()
         self.directory.cleanup()
 
-    async def create(self, model="avatar-fast", compile="false", path="/api/v1/sessions"):
+    async def create(self, model="avatar-quality", compile="false", path="/api/v1/sessions"):
         image = io.BytesIO()
         Image.new("RGB", (32, 32)).save(image, format="PNG")
         form = aiohttp.FormData()
@@ -37,24 +37,29 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_discovery_home_and_demo(self):
         models = await (await self.client.get("/api/v1/models")).json()
-        self.assertEqual([m["id"] for m in models["models"]], ["avatar-fast", "avatar-quality"])
-        self.assertNotIn("aura", json.dumps(models).lower())
+        # Single deployed model, shown by its real name (user decision 2026-12-03); internals stay private.
+        self.assertEqual([m["id"] for m in models["models"]], ["avatar-quality"])
+        self.assertEqual(models["models"][0]["name"], "AURA-5B")
+        self.assertEqual(models["models"][0]["engine"], "2-step student")
         self.assertTrue(all("research" not in model and "backend_model" not in model for model in models["models"]))
+        self.assertNotIn("research/", json.dumps(models))
         self.assertIsNone(self.manager.backend)
         home = await (await self.client.get("/")).text()
         self.assertIn("Complete Python streaming client", home)
-        self.assertNotIn("aura", home.lower())
+        self.assertNotIn("avatar-fast", home)
+        self.assertNotIn("research/aura", home)
         demo = await (await self.client.get("/demo")).text()
         self.assertIn("Start microphone", demo)
         js = await (await self.client.get("/static/app.js")).text()
         self.assertIn("/api/v1/sessions", js)
-        self.assertNotIn("aura", js.lower())
+        self.assertNotIn("research/aura", js)
         self.assertIn("/api/v1/models", js)
-        self.assertNotIn("aura", demo.lower())
+        self.assertIn("AURA-5B", demo)
+        self.assertNotIn("avatar-fast", demo)
         self.assertEqual((await self.client.get("/demos/aura")).status, 404)
 
     async def test_validation_does_not_reserve_worker(self):
-        for model, compile in (("missing", "false"), ("avatar-quality", "true"), ("avatar-fast", "yes")):
+        for model, compile in (("missing", "false"), ("avatar-quality", "true"), ("avatar-quality", "yes"), ("avatar-fast", "false")):
             self.assertEqual((await self.create(model, compile)).status, 400)
         self.assertEqual((await self.client.post("/api/v1/sessions", json={})).status, 400)
         self.assertIsNone(self.manager.active)
@@ -64,8 +69,8 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(first["websocket"].startswith("/api/v1/"))
         self.assertEqual((await self.create(path="/api/sessions")).status, 409)
         status = await (await self.client.get(f"/api/v1/sessions/{first['id']}")).json()
-        self.assertEqual(status["model"], "avatar-fast")
-        self.assertNotIn("aura", json.dumps(status).lower())
+        self.assertEqual(status["model"], "avatar-quality")
+        self.assertNotIn("research/", json.dumps(status))
         self.assertTrue(status["active"])
         self.assertFalse(status["complete"])
         self.assertEqual((await self.client.get(f"/api/v1/sessions/{first['id']}/video")).status, 404)

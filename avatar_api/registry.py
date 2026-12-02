@@ -16,17 +16,19 @@ class ModelSpec:
     chunk_seconds: float
     compile: bool = False
     sample_rate: int = 24000
+    generation_fps: float | None = None  # measured web-path generation speed of the deployed engine
+    engine: str = ""
 
     def describe(self) -> dict:
         return {key: getattr(self, key) for key in (
-            "id", "name", "fps", "chunk_seconds", "compile", "sample_rate"
+            "id", "name", "fps", "chunk_seconds", "compile", "sample_rate", "generation_fps", "engine"
         )}
 
 
 MODELS = {
     model.id: model for model in (
-        ModelSpec("avatar-fast", "aura", "aura-1.3b", "Fast", 16, 1.0, True),
-        ModelSpec("avatar-quality", "aura", "aura-5b", "Quality", 25, 0.64),
+        ModelSpec("avatar-quality", "aura", "aura-5b", "AURA-5B", 25, 0.64,
+                  generation_fps=32.7, engine="2-step student"),  # 2026-12-03 web path: 0.49 s per 16-frame chunk
     )
 }
 

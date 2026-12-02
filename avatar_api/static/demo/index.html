@@ -27,8 +27,7 @@
       <p class="helper">Use a clear portrait with the face in view.<br>PNG, JPG or WebP · up to 10 MB</p>
       <div class="section-title model-heading"><h2>Choose a model</h2><span>02</span></div>
       <fieldset class="models"><legend class="visually-hidden">Avatar model</legend>
-        <label class="model-option"><input type="radio" name="model" value="avatar-fast" checked><span class="radio-indicator"></span><span><strong>Fast <em>LOW LATENCY</em></strong><small>16 fps output · lower latency</small></span></label>
-        <label class="model-option"><input type="radio" name="model" value="avatar-quality"><span class="radio-indicator"></span><span><strong>Quality</strong><small>25 fps output · more detail</small></span></label>
+        <label class="model-option"><input type="radio" name="model" value="avatar-quality" checked><span class="radio-indicator"></span><span><strong>AURA-5B</strong><small>≈33 fps generation · 25 fps playback · 2-step student</small></span></label>
       </fieldset>
       <details class="advanced"><summary>Performance options</summary><label class="check-label"><input id="compile" type="checkbox">Compile the selected model</label><p class="helper" id="compile-help">First-use compilation can take several minutes. Off by default.</p><button id="unload" class="secondary small" type="button">Release GPU memory</button></details>
       <div class="input-section"><div class="section-title"><h2>Voice input</h2><span>03</span></div><p class="helper">Use your microphone or upload speech audio. The avatar video plays with its voice in sync. Headphones help reduce echo.</p>
@@ -60,7 +59,7 @@
       <div id="notice" class="notice"><span class="notice-icon">i</span><p>Live capture, streamed generation. On this GPU, video may trail your voice. Audio input pauses automatically when the queue is full. The generated video includes synchronized sound.</p></div>
       <div id="error" class="error" role="alert" hidden></div>
       <div class="metrics">
-        <div class="panel metric"><span>MODEL</span><strong id="model-label">Fast</strong><small id="output-rate">16 fps playback</small></div>
+        <div class="panel metric"><span>MODEL</span><strong id="model-label">AURA-5B</strong><small id="output-rate">≈33 fps generation · 25 fps playback · 2-step student</small></div>
         <div class="panel metric"><span>GENERATION</span><strong id="generation-rate">— <i>fps</i></strong><small>Measured while rendering</small></div>
         <div class="panel metric"><span>AUDIO QUEUE</span><strong id="queue-value">0.0 <i>sec</i></strong><div class="queue-track"><div id="queue-fill"></div></div></div>
         <div class="panel metric"><span>GENERATED</span><strong id="generated-value">0.0 <i>sec</i></strong><small id="chunk-value">Waiting for your voice</small></div>

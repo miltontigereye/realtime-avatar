@@ -101,3 +101,4 @@ class AuraBackend:
                 video_session.close()
             gc.collect()
             torch.cuda.empty_cache()
+

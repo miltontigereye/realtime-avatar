@@ -48,10 +48,14 @@ function setControls(busy) {
   for (const radio of document.querySelectorAll('input[name="model"]')) radio.disabled = busy;
   $('compile').disabled = busy || !modelSpec()?.compile;
 }
+function rateText(model) {
+  const gen = model.generation_fps ? `≈${Math.round(model.generation_fps)} fps generation · ` : '';
+  return `${gen}${model.fps} fps playback${model.engine ? ' · ' + model.engine : ''}`;
+}
 function updateModel() {
   const model = modelSpec();
   $('model-label').textContent = modelName();
-  $('output-rate').textContent = model ? `${model.fps} fps playback` : 'Loading models…';
+  $('output-rate').textContent = model ? rateText(model) : 'Loading models…';
   $('compile').disabled = state.active || !model?.compile;
   if ($('compile').disabled) $('compile').checked = false;
   $('compile-help').textContent = model?.compile
@@ -73,7 +77,7 @@ async function loadModels() {
       const indicator = document.createElement('span');indicator.className = 'radio-indicator';
       const text = document.createElement('span'), name = document.createElement('strong');
       name.textContent = model.name;
-      const detail = document.createElement('small');detail.textContent = `${model.fps} fps output`;
+      const detail = document.createElement('small');detail.textContent = rateText(model);
       text.append(name,detail);label.append(input,indicator,text);fieldset.append(label);
     }
     if (!models.length) throw new Error('No avatar models are available.');

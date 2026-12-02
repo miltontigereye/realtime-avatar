@@ -161,7 +161,7 @@ def create_app(manager=None, runs=None):
         if request.content_type != "multipart/form-data":
             raise web.HTTPBadRequest(text="Use multipart/form-data")
         reader = await request.multipart()
-        model, compile_model, image_data = "avatar-fast", False, None
+        model, compile_model, image_data = "avatar-quality", False, None
         async for field in reader:
             if field.name == "model":
                 model = (await field.text()).strip()
